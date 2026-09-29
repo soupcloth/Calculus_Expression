@@ -33,6 +33,7 @@ export const visualizations: Record<string, VisualizationInfo> = {
       L: 2,
       epsilon: { min: 0.05, max: 1.5, step: 0.01, initial: 0.6 },
       delta: { min: 0.01, max: 1.2, step: 0.005, initial: 0.9 },
+      fnLatex: String.raw`f(x) = \begin{cases} \dfrac{x^2-1}{x-1} = x+1 & x \ne 1 \\[4pt] 3 & x = 1 \end{cases}`,
       deltaRuleLatex: String.raw`x \ne 1 \text{ 이면 } f(x) = x + 1 \;\Rightarrow\; |f(x) - 2| = |x-1| \;\Rightarrow\; \delta = \varepsilon`,
       viewport: { x: [-0.5, 2.5], y: [-0.5, 4.5] },
     },

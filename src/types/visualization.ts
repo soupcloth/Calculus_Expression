@@ -55,6 +55,8 @@ export interface EpsilonDeltaParams {
   delta: RangeParam;
   /** 손으로 유도한 δ (정답 공개용 LaTeX), 예: \delta = \varepsilon / 2 */
   deltaRuleLatex?: string;
+  /** f(x) 를 조각별로 정의한 경우 등 함수 표기를 덮어쓴다 (LaTeX, "f(x) = ..." 형태) */
+  fnLatex?: string;
   viewport: Viewport;
 }
 
