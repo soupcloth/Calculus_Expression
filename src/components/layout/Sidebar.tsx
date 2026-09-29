@@ -1,6 +1,6 @@
 import type { Course, Lecture } from '../../types/course';
 import { extractVizLinks } from '../../lib/vizLink';
-import { formatLectureDate } from '../../lib/format';
+import { lectureBadge } from '../../lib/format';
 
 interface SidebarProps {
   course: Course;
@@ -47,8 +47,10 @@ export function Sidebar({ course, selectedId, onSelect, open, onClose }: Sidebar
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span>Lecture {lecture.number}</span>
-                      <time dateTime={lecture.date}>{formatLectureDate(lecture.date)}</time>
+                      <span className={lecture.kind === 'foundation' ? 'font-semibold text-emerald-700' : undefined}>
+                        {lectureBadge(lecture).label}
+                      </span>
+                      {lecture.date && <time dateTime={lecture.date}>{lectureBadge(lecture).date}</time>}
                     </div>
                     <div className={`mt-0.5 text-sm font-medium ${active ? 'text-indigo-900' : 'text-slate-800'}`}>
                       {lecture.title}

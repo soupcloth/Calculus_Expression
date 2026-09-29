@@ -8,6 +8,16 @@ import { visualizations5to9 } from './visualizations5to9';
  * 여기에는 노트에 없는 메타데이터와 시각화 버튼 위치만 둔다.
  */
 const lectureMetas: LectureMeta[] = [
+  {
+    number: 0,
+    kind: 'foundation',
+    title: '수학 기호 · 증명 쓰는 법 · 사고방식',
+    topics: [
+      { code: '기호', title: 'Notation' },
+      { code: '증명', title: 'Proof Writing' },
+      { code: '사고', title: 'Mindset' },
+    ],
+  },
   { number: 1, title: '함수의 극한과 ε-δ 정의', topics: [{ code: '1.1', title: 'The Limit of a Function' }] },
   {
     number: 2,
@@ -42,6 +52,20 @@ const lectureMetas: LectureMeta[] = [
 
 /** `match` 가 들어 있는 줄의 끝에 [시각화 실행] 버튼이 붙는다 */
 const vizAnchors: VizAnchor[] = [
+  // 기초 단계 (lecture 0)
+  { lecture: 0, match: '이 게임을 직접 해보고 싶다면', vizId: 'epsilon-delta-2x', label: 'ε-δ 게임 해보기' },
+  { lecture: 0, match: '슬라이더로 $\\epsilon$ 을 바꾸며', vizId: 'epsilon-delta-2x', label: 'δ = ε/2 확인하기' },
+  { lecture: 0, match: '극한을 정의할 때 $x = a$ 는 제외합니다', vizId: 'epsilon-delta-hole', label: 'f(a) 를 무시하는 극한' },
+  { lecture: 0, match: '좌우극한이 같은지 직접 눈으로', vizId: 'discontinuity-types', label: '좌우 극한 비교', options: { example: 'jump' } },
+  { lecture: 0, match: '샌드위치가 조여지는 과정은', vizId: 'squeeze-x2-sin', label: '조임 정리 애니메이션' },
+  { lecture: 0, match: '세 유형이 실제로 어떻게 생겼는지', vizId: 'discontinuity-types', label: '세 유형 비교' },
+  { lecture: 0, match: 'IVT 가 하는 일은 근의 위치를 찾는 것이 아니라', vizId: 'ivt-root', label: '펜 드로잉으로 보기' },
+  { lecture: 0, match: '노트 사례: 연속이지만 미분 불가능한', vizId: 'differentiability', label: '|x| 의 좌·우 기울기', options: { example: 'abs' } },
+  { lecture: 0, match: "노트 사례: $f'(c) = 0$ 이어도", vizId: 'extreme-values', label: 'x³ 의 수평 접선', options: { example: 'x-cubed' } },
+  { lecture: 0, match: '할선이 접선으로 수렴하는 과정을', vizId: 'secant-x2', label: '할선 → 접선' },
+  { lecture: 0, match: '문제 상황이 시간에 따라 변하는 양들로', vizId: 'related-rates-ladder', label: '사다리 문제 해보기' },
+  { lecture: 0, match: '이 3단계를 표로 정리하는 연습을', vizId: 'extreme-values', label: '3단계 절차 따라가기', options: { example: 'cubic-3x' } },
+
   // 1.1 ε-δ
   { lecture: 1, match: '**수학적 의미**', vizId: 'epsilon-delta-2x', label: 'ε 띠를 좁히며 δ 찾기' },
   { lecture: 1, match: '4. 그러므로 **$\\delta = \\frac{\\epsilon}{2}$**', vizId: 'epsilon-delta-2x', label: 'δ = ε/2 확인하기' },

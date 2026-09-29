@@ -18,9 +18,11 @@ export interface Section {
 }
 
 export interface Lecture {
+  /** 기초 단계처럼 날짜가 없는 선행 학습 탭 */
+  kind?: 'foundation';
   id: string;
   number: number;
-  /** ISO 날짜 (YYYY-MM-DD) */
+  /** ISO 날짜 (YYYY-MM-DD). 기초 단계는 빈 문자열 */
   date: string;
   title: string;
   topics: TopicTag[];

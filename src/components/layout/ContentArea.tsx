@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Lecture } from '../../types/course';
 import type { VisualizationInfo, VizLaunch } from '../../types/visualization';
-import { formatLectureDate } from '../../lib/format';
+import { lectureBadge } from '../../lib/format';
 import { LectureMarkdown } from '../markdown/LectureMarkdown';
 
 interface ContentAreaProps {
@@ -36,7 +36,13 @@ export function ContentArea({ lecture, visualizations, onOpenViz, onOpenSidebar 
       <article className="mx-auto max-w-3xl px-5 py-10 sm:px-8">
         <header className="mb-2">
           <p className="text-sm text-slate-500">
-            Lecture {lecture.number} · <time dateTime={lecture.date}>{formatLectureDate(lecture.date)}</time>
+            {lectureBadge(lecture).label}
+            {lecture.date && (
+              <>
+                {' · '}
+                <time dateTime={lecture.date}>{lectureBadge(lecture).date}</time>
+              </>
+            )}
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">{lecture.title}</h1>
           <ul className="mt-3 flex flex-wrap gap-2">

@@ -31,3 +31,20 @@
   overflow-y: hidden;
   padding-block: 0.25rem;
 }
+
+/* 정답 접기/펼치기 (<details>) */
+details {
+  margin: 0.75rem 0 1.25rem;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 0.75rem;
+  background: rgb(248 250 252);
+  padding: 0.5rem 1rem;
+}
+details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: rgb(67 56 202);
+}
+details[open] > summary {
+  margin-bottom: 0.5rem;
+}
