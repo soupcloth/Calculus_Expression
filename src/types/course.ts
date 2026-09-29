@@ -1,0 +1,39 @@
+import type { VisualizationInfo } from './visualization';
+
+/** 강의 주제 태그, 예: { code: '1.1', title: 'The Limit of a Function' } */
+export interface TopicTag {
+  code: string;
+  title: string;
+}
+
+/**
+ * 강의 안의 설명 블록.
+ * markdown 안에서 `[라벨](viz:<vizId>)` 링크를 쓰면 그 자리에
+ * [시각화 실행] 인라인 버튼이 렌더링된다.
+ */
+export interface Section {
+  id: string;
+  heading: string;
+  markdown: string;
+}
+
+export interface Lecture {
+  id: string;
+  number: number;
+  /** ISO 날짜 (YYYY-MM-DD) */
+  date: string;
+  title: string;
+  topics: TopicTag[];
+  sections: Section[];
+}
+
+export interface Course {
+  id: string;
+  code: string;
+  title: string;
+  instructor: string;
+  term: string;
+  lectures: Lecture[];
+  /** vizId → 시각화 메타데이터 (여러 강의에서 같은 시각화를 재사용할 수 있음) */
+  visualizations: Record<string, VisualizationInfo>;
+}
