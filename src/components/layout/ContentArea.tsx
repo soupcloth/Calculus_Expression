@@ -37,10 +37,10 @@ export function ContentArea({ lecture, visualizations, onOpenViz, onOpenSidebar 
         <header className="mb-2">
           <p className="text-sm text-slate-500">
             {lectureBadge(lecture).label}
-            {lecture.date && (
+            {lectureBadge(lecture).date && (
               <>
                 {' · '}
-                <time dateTime={lecture.date}>{lectureBadge(lecture).date}</time>
+                <time dateTime={lecture.date || undefined}>{lectureBadge(lecture).date}</time>
               </>
             )}
           </p>

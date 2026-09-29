@@ -4,7 +4,7 @@ import type { Lecture, Section, TopicTag } from '../types/course';
  * content/lectures/lecture-N.md (Obsidian 노트 원문) 를 그대로 불러와 Lecture 로 변환한다.
  * 본문은 한 글자도 요약하지 않고, `## ` 제목 단위로 Section 을 나눌 뿐이다.
  */
-const rawNotes = import.meta.glob('/content/lectures/*.md', {
+const rawNotes = import.meta.glob('/content/**/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -15,6 +15,10 @@ export interface LectureMeta {
   /** 0 = 기초 단계 (content/lectures/foundations.md), 1.. = lecture-N.md */
   number: number;
   kind?: 'foundation';
+  /** /content 기준 노트 경로 (생략하면 lectures/lecture-N.md) */
+  file?: string;
+  /** 날짜 대신 보여줄 시기 표기 */
+  when?: string;
   title: string;
   topics: TopicTag[];
 }
@@ -90,7 +94,8 @@ function splitSections(body: string, lectureId: string): Section[] {
 
 export function loadLectures(metas: LectureMeta[], anchors: VizAnchor[]): Lecture[] {
   return metas.map((meta) => {
-    const path = `/content/lectures/${meta.kind === 'foundation' ? 'foundations' : `lecture-${meta.number}`}.md`;
+    const file = meta.file ?? (meta.kind === 'foundation' ? 'lectures/foundations.md' : `lectures/lecture-${meta.number}.md`);
+    const path = `/content/${file}`;
     const raw = rawNotes[path];
     if (raw === undefined) throw new Error(`Missing lecture note: ${path}`);
     const { data, body } = parseFrontmatter(raw.replace(/\r\n/g, '\n'));
@@ -99,6 +104,7 @@ export function loadLectures(metas: LectureMeta[], anchors: VizAnchor[]): Lectur
     return {
       id,
       kind: meta.kind,
+      when: meta.when,
       number: meta.number,
       date: data.lecture_date ?? '',
       title: meta.title,

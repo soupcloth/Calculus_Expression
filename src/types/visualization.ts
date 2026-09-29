@@ -57,7 +57,14 @@ export type VizType =
   | 'inverse-derivative'
   | 'implicit-tangent'
   | 'related-rates'
-  | 'extreme-values';
+  | 'extreme-values'
+  | 'linear-system-2d'
+  | 'row-reduction'
+  | 'vector-combination'
+  | 'linear-dependence'
+  | 'solution-set-2d'
+  | 'linear-transformation'
+  | 'network-flow';
 
 interface VizBase<T extends VizType, P> {
   vizId: string;
@@ -282,6 +289,82 @@ export interface ExtremeValuesParams {
   initialExampleId: string;
 }
 
+// ═══ MATH 1B03 선형대수 ═══════════════════════════════════════════
+export type Vec2 = [number, number];
+/** [a1, b1, c1, a2, b2, c2] : a1x + b1y = c1, a2x + b2y = c2 */
+export type Coef2x3 = [number, number, number, number, number, number];
+
+// ── 1.1 두 직선의 교점 (2×2 연립방정식) ────────────────────────
+export interface LinearSystem2DParams {
+  initial: Coef2x3;
+  presets: { id: string; label: string; coef: Coef2x3 }[];
+  /** 계수 슬라이더 범위 */
+  coefRange: RangeParam;
+  viewport: Viewport;
+}
+
+// ── 1.1 / 1.2 행 소거 단계별 보기 ──────────────────────────────
+export interface RowReductionExample {
+  id: string;
+  label: string;
+  /** 문제 설명 (LaTeX) */
+  problemLatex?: string;
+  /** 미지수 이름 (LaTeX). 생략하면 x_1, x_2, … */
+  vars?: string[];
+  /** 첨가행렬 [A | b] — 마지막 열이 우변 */
+  matrix: number[][];
+  note: string;
+}
+
+export interface RowReductionParams {
+  examples: RowReductionExample[];
+  initialExampleId: string;
+}
+
+// ── 1.3 / 1.4 벡터의 일차결합, Ax = b ──────────────────────────
+export interface VectorCombinationParams {
+  /** A 의 열벡터 */
+  v1: Vec2;
+  v2: Vec2;
+  /** 목표 벡터 b (그래프를 클릭하면 옮길 수 있다) */
+  b: Vec2;
+  viewport: Viewport;
+}
+
+// ── 1.7 일차독립 ───────────────────────────────────────────────
+export interface LinearDependenceParams {
+  /** R² 의 벡터 3개의 처음 값 */
+  vectors: [Vec2, Vec2, Vec2];
+  viewport: Viewport;
+}
+
+// ── 1.5 해집합: 동차 vs 비동차 ─────────────────────────────────
+export interface SolutionSet2DParams {
+  /** 방정식 a1·x + a2·y = c */
+  a1: number;
+  a2: number;
+  c: number;
+  viewport: Viewport;
+}
+
+// ── 1.8 / 1.9 선형변환 ─────────────────────────────────────────
+export interface LinearTransformationParams {
+  /** 행렬 [[a, b], [c, d]] 를 [a, b, c, d] 로 */
+  initial: [number, number, number, number];
+  presets: { id: string; label: string; m: [number, number, number, number] }[];
+  /** 변환해 볼 입력 벡터 x (그래프 클릭으로 옮김) */
+  vector: Vec2;
+  viewport: Viewport;
+}
+
+// ── 1.6 응용: 교통 흐름 ─────────────────────────────────────────
+export interface NetworkFlowParams {
+  /** 외부에서 들어오고 나가는 양: A 로 aIn, B 로 bIn 유입, B 에서 bOut, C 에서 cOut 유출 */
+  external: { aIn: number; bIn: number; bOut: number; cOut: number };
+  /** 자유변수 x3 를 정하는 슬라이더 */
+  t: RangeParam;
+}
+
 export type VisualizationInfo =
   | VizBase<'epsilon-delta', EpsilonDeltaParams>
   | VizBase<'squeeze', SqueezeParams>
@@ -294,7 +377,14 @@ export type VisualizationInfo =
   | VizBase<'inverse-derivative', InverseDerivativeParams>
   | VizBase<'implicit-tangent', ImplicitTangentParams>
   | VizBase<'related-rates', RelatedRatesParams>
-  | VizBase<'extreme-values', ExtremeValuesParams>;
+  | VizBase<'extreme-values', ExtremeValuesParams>
+  | VizBase<'linear-system-2d', LinearSystem2DParams>
+  | VizBase<'row-reduction', RowReductionParams>
+  | VizBase<'vector-combination', VectorCombinationParams>
+  | VizBase<'linear-dependence', LinearDependenceParams>
+  | VizBase<'solution-set-2d', SolutionSet2DParams>
+  | VizBase<'linear-transformation', LinearTransformationParams>
+  | VizBase<'network-flow', NetworkFlowParams>;
 
 export type VizOf<T extends VizType> = Extract<VisualizationInfo, { vizType: T }>;
 

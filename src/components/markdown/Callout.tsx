@@ -9,6 +9,7 @@ const KINDS: Record<string, { icon: string; box: string; title: string }> = {
   question: { icon: '❓', box: 'border-amber-300 bg-amber-50/70', title: 'text-amber-900' },
   example: { icon: '🧪', box: 'border-violet-300 bg-violet-50/70', title: 'text-violet-900' },
   danger: { icon: '⚠️', box: 'border-rose-300 bg-rose-50/70', title: 'text-rose-900' },
+  warning: { icon: '📢', box: 'border-amber-400 bg-amber-50', title: 'text-amber-900' },
 };
 const FALLBACK = KINDS.note;
 
