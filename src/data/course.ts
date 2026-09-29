@@ -1,6 +1,7 @@
 import type { Course } from '../types/course';
 import { loadLectures, type LectureMeta, type VizAnchor } from './loadLectures';
 import { visualizations } from './visualizations';
+import { visualizations5to9 } from './visualizations5to9';
 
 /**
  * 강의 본문은 content/lectures/*.md (노트 원문) 에서 그대로 불러온다.
@@ -55,6 +56,44 @@ const vizAnchors: VizAnchor[] = [
   { lecture: 4, match: '*(강의 노트 p. 20', vizId: 'discontinuity-types', label: '세 유형 탭으로 비교하기' },
   { lecture: 4, match: '* 그러면 $A$와 $B$ 사이의', vizId: 'ivt-root', label: '펜을 떼지 않고 그려보기' },
   { lecture: 4, match: '* **문제**: 다음 방정식이', vizId: 'ivt-root', label: '펜 드로잉으로 근 찾기' },
+
+  // 1.5 무한대에서의 극한
+  { lecture: 5, match: '두 수평점근선이 됩니다', vizId: 'limit-infinity', label: '두 수평점근선 보기', options: { example: 'arctan-neg' } },
+  { lecture: 5, match: '*(직관: 아무리 작은 오차', vizId: 'limit-infinity', label: 'ε 와 N 직접 조작하기', options: { example: 'arctan-pos' } },
+  { lecture: 5, match: '⚠️ **주의**: "직선', vizId: 'limit-infinity', label: 'eˣ 는 x → ∞ 에서 발산', options: { example: 'exp-pos' } },
+  { lecture: 5, match: '* **결론**: 직선 **$y = 0$**은', vizId: 'limit-infinity', label: 'eˣ 의 수평점근선', options: { example: 'exp-neg' } },
+  { lecture: 5, match: '* **핵심 결론**: 함수가 상하로', vizId: 'limit-infinity', label: 'cos(x) 는 왜 점근선이 없나', options: { example: 'cos' } },
+  { lecture: 5, match: '* **풀이 테크닉**', vizId: 'limit-infinity', label: '유리식이 0 으로 붙는 모습', options: { example: 'rational' } },
+
+  // 2.1 접선과 도함수
+  { lecture: 6, match: '* 이웃한 점 $x$를 $a$를 향해', vizId: 'secant-x2', label: '할선 → 접선 애니메이션' },
+  { lecture: 6, match: '* **시사점**: 임의의 점 $a$를 넣으면', vizId: 'derivative-graph', label: 'f 와 f′ 나란히 보기', options: { example: 'x-squared' } },
+  { lecture: 6, match: '* **결론**: 지수함수 $e^x$의 도함수는', vizId: 'derivative-graph', label: 'eˣ 의 도함수 그래프', options: { example: 'exp' } },
+  { lecture: 6, match: '도함수의 부호(Sign)는 원래 함수', vizId: 'derivative-graph', label: 'f′ 부호로 증가·감소 확인', options: { example: 'x-squared' } },
+
+  // 2.2 미분가능성과 미분 법칙
+  { lecture: 7, match: '* **결론 (Remark 2.2.2)**', vizId: 'differentiability', label: '|x| 의 좌·우 기울기 보기', options: { example: 'abs' } },
+  { lecture: 7, match: '1. **불연속 (Discontinuous at $a$)**', vizId: 'differentiability', label: '불연속에서의 할선', options: { example: 'jump' } },
+  { lecture: 7, match: '2. **뾰족점/첨점 (Sharp corner)**', vizId: 'differentiability', label: '뾰족점에서의 할선', options: { example: 'abs' } },
+  { lecture: 7, match: '3. **수직 접선 (Vertical tangent)**', vizId: 'differentiability', label: '수직 접선 보기', options: { example: 'cbrt' } },
+  { lecture: 7, match: '(\\sin(x)) = \\cos(x)$**', vizId: 'derivative-graph', label: 'sin 과 cos 나란히 보기', options: { example: 'sin' } },
+  { lecture: 7, match: '3. 접선의 방정식 완성', vizId: 'tangent-xexp', label: 'x eˣ 의 접선 확인' },
+
+  // 2.3 일방 미분계수, 연쇄 법칙, 역함수
+  { lecture: 8, match: '극한의 존재 조건과 마찬가지로', vizId: 'differentiability', label: '좌·우 미분계수 비교', options: { example: 'piecewise-g0' } },
+  { lecture: 8, match: '**$x = 0$에서의 검사**', vizId: 'differentiability', label: 'x = 0 확인', options: { example: 'piecewise-g0' } },
+  { lecture: 8, match: '**$x = 2$에서의 검사**', vizId: 'differentiability', label: 'x = 2 확인', options: { example: 'piecewise-g2' } },
+  { lecture: 8, match: '3. **접선 방정식**', vizId: 'tangent-esin', label: '연쇄 법칙으로 구한 접선 확인' },
+  { lecture: 8, match: "이를 $(f^{-1})'(x)$에 대해 정리하면", vizId: 'inverse-derivative', label: '접선 기울기가 역수가 되는 모습', options: { example: 'exp-ln' } },
+
+  // 2.4 음함수 · 관련 변화율 / 3.1 극값
+  { lecture: 9, match: '* **예제**: $x^3 + y^3 = 6xy$', vizId: 'implicit-folium', label: '곡선 위에서 접선 확인' },
+  { lecture: 9, match: '* **아크사인**', vizId: 'inverse-derivative', label: 'sin ↔ arcsin', options: { example: 'sin-arcsin' } },
+  { lecture: 9, match: '* **아크탄젠트**', vizId: 'inverse-derivative', label: 'tan ↔ arctan', options: { example: 'tan-arctan' } },
+  { lecture: 9, match: '2. 피타고라스 정리, 삼각비 등을', vizId: 'related-rates-ladder', label: '미끄러지는 사다리' },
+  { lecture: 9, match: '**역은 거짓**', vizId: 'extreme-values', label: 'x³ 의 수평 접선', options: { example: 'x-cubed' } },
+  { lecture: 9, match: '**미분 불가능한 극값**', vizId: 'extreme-values', label: '|x| 의 최솟값', options: { example: 'abs' } },
+  { lecture: 9, match: '**닫힌구간에서 최댓값/최솟값 찾는 3단계 표준 절차**', vizId: 'extreme-values', label: '3단계 절차 따라가기', options: { example: 'cubic-3x' } },
 ];
 
 export const course: Course = {
@@ -63,6 +102,6 @@ export const course: Course = {
   title: 'Calculus for Math and Stats I',
   instructor: 'Carlos Miguel Cordoba Caycedo',
   term: '2026 Fall',
-  visualizations,
+  visualizations: { ...visualizations, ...visualizations5to9 },
   lectures: loadLectures(lectureMetas, vizAnchors),
 };
