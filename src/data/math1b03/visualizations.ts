@@ -114,6 +114,52 @@ export const math1b03Visualizations: Record<string, VisualizationInfo> = {
     params: { v1: [2, 1], v2: [-1, 2], b: [3, 4], viewport: VEC_VIEW },
   },
 
+  // ── 1.4 Ax 계산 ────────────────────────────────────────────
+  'matrix-vector': {
+    vizId: 'matrix-vector',
+    vizType: 'matrix-vector',
+    title: '행렬과 벡터의 곱 Ax 계산하기',
+    concept: 'Ax = 열들의 일차결합 = 각 행과 x 의 내적',
+    source: 'Section 1.4',
+    params: {
+      initialPresetId: 'a23',
+      xRange: { min: -8, max: 8, step: 1, initial: 0 },
+      presets: [
+        {
+          id: 'a23',
+          label: '2×3 행렬',
+          A: [
+            [1, 2, -1],
+            [0, -5, 3],
+          ],
+          x: [4, 3, 7],
+          note: '열이 3개이므로 x 는 성분이 3개여야 합니다. 결과는 행이 2개이므로 성분이 2개인 벡터.',
+        },
+        {
+          id: 'a32',
+          label: '3×2 행렬',
+          A: [
+            [3, 1],
+            [4, 0],
+            [2, 5],
+          ],
+          x: [2, -1],
+          note: '1.8절 슬라이드에서 T(x) = Ax 로 쓰이는 행렬입니다 (ℝ² → ℝ³).',
+        },
+        {
+          id: 'a22',
+          label: '열이 종속인 2×2',
+          A: [
+            [1, 2],
+            [2, 4],
+          ],
+          x: [1, 1],
+          note: '두 번째 열이 첫 번째 열의 2배라서 Ax 는 항상 직선 y = 2x 위에 있습니다. 어떤 x 를 넣어도 (b₁, b₂) 는 b₂ = 2b₁ 을 만족합니다 → 모든 b 에 대해 풀 수는 없습니다.',
+        },
+      ],
+    },
+  },
+
   // ── 1.5 해집합 ─────────────────────────────────────────────
   'solution-set-2d': {
     vizId: 'solution-set-2d',
@@ -132,10 +178,11 @@ export const math1b03Visualizations: Record<string, VisualizationInfo> = {
     concept: 'c₁v₁ + … + cₚvₚ = 0 의 자명하지 않은 해가 있으면 종속',
     source: 'Section 1.7',
     params: {
+      // 1.7 슬라이드 예제: v₁ = (1,0), v₂ = (1,2), v₃ = (3,4)
       vectors: [
-        [2, 1],
-        [-1, 2],
-        [1, 3],
+        [1, 0],
+        [1, 2],
+        [3, 4],
       ],
       viewport: VEC_VIEW,
     },
@@ -154,6 +201,8 @@ export const math1b03Visualizations: Record<string, VisualizationInfo> = {
       presets: [
         { id: 'identity', label: '항등변환', m: [1, 0, 0, 1] },
         { id: 'shear', label: '전단 (shear)', m: [1, 1, 0, 1] },
+        { id: 'shear3', label: '전단: e₂ → e₂ + 3e₁', m: [1, 3, 0, 1] },
+        { id: 'slide19', label: 'T(1,−1)=(2,1), T(1,2)=(5,4)', m: [3, 1, 2, 1] },
         { id: 'rot90', label: '90° 회전', m: [0, -1, 1, 0] },
         { id: 'rot45', label: '45° 회전', m: [0.71, -0.71, 0.71, 0.71] },
         { id: 'scale', label: '2배 확대', m: [2, 0, 0, 2] },

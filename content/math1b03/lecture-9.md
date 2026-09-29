@@ -1,73 +1,96 @@
 ---
 course: MATH 1B03
-week: 3
-topic: Linear Independence
+week: 4
+source: none (no slides provided)
+topic: Applications of Linear Systems and Linear Models
 tags:
   - math1b03
   - linear-algebra
-  - linear-independence
+  - applications
+  - network-flow
+  - chemical-equations
   - lecture-note
 ---
 
-# 1.7 Linear Independence (3주차 · 강의 9)
+# Sections 1.6 + 1.10 Applications of Linear Systems (보충)
 
-## 1. 정의
+> [!warning] 이 노트에 대하여 — 강의 슬라이드가 없는 보충 노트
+> 받은 자료에는 **1.6, 1.10 슬라이드가 없습니다.** 이 노트는 일정표에 적힌 "1.6+1.10 Applications of Linear Systems" 라는 제목만 보고, 1.1–1.2절의 행 소거 기법을 쓰는 **흔한 응용 세 가지**를 제가 정리한 것입니다. 실제 수업에서 다루는 응용과 다를 수 있으니 **슬라이드가 나오면 그에 맞춰 교체**하세요. (1.1–1.9절 노트와는 성격이 다릅니다.)
 
-> [!abstract] Definition (Linear independence)
-> $\mathbb{R}^n$ 의 벡터 집합 $\{\mathbf{v}_1, \dots, \mathbf{v}_p\}$ 에 대해 벡터방정식
-> $$x_1\mathbf{v}_1 + x_2\mathbf{v}_2 + \cdots + x_p\mathbf{v}_p = \mathbf{0}$$
-> * 해가 **자명해 $x_1 = \cdots = x_p = 0$ 뿐**이면 **일차독립(linearly independent)**
-> * **자명하지 않은 해**(가중치가 모두 0 은 아닌 해)가 있으면 **일차종속(linearly dependent)**. 그런 가중치들이 주는 식을 **일차종속 관계(linear dependence relation)** 라고 합니다.
+## 1. 모델링의 기본 틀
 
-* 독립 = "**중복되는 벡터가 없다**"(어느 것도 다른 것들로 만들어지지 않는다), 종속 = "**군더더기가 있다**".
-* $\mathbf{x} = \mathbf{0}$ 은 언제나 해이므로 (자명해), 질문은 **다른 해가 있는가** 입니다.
+응용 문제는 대부분 같은 순서로 풉니다.
 
-## 2. 행렬로 판정하기
+1. **미지수를 정한다.** (흐름의 양, 원자의 개수, 전류 등) — 단위와 부호 방향까지 정의.
+2. **보존·균형 법칙**을 식으로 쓴다. (들어오는 양 = 나가는 양, 원자 수 보존, 전압 법칙 …)
+3. 연립방정식을 **행렬로** 쓰고 **RREF** 로 줄인다.
+4. 해가 **현실적인 제약**(음이 아님, 정수 등)을 만족하는지 확인하고 해석한다.
 
-$A = [\,\mathbf{v}_1\ \cdots\ \mathbf{v}_p\,]$ 라 하면 위 방정식은 $A\mathbf{x} = \mathbf{0}$ 입니다.
+## 2. 교통·네트워크 흐름 (Network Flow)
 
-> [!summary] Column test
-> $A$ 의 열들이 **일차독립 ⇔ $A\mathbf{x} = \mathbf{0}$ 이 자명해뿐 ⇔ 자유변수가 없다 ⇔ $A$ 의 모든 열이 피벗 열이다.**
+네트워크는 **교차로(노드)** 와 **도로(가지)** 로 이루어집니다. 핵심 법칙:
 
-**예제**: $\mathbf{v}_1 = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix},\ \mathbf{v}_2 = \begin{bmatrix} 4 \\ 5 \\ 6 \end{bmatrix},\ \mathbf{v}_3 = \begin{bmatrix} 2 \\ 1 \\ 0 \end{bmatrix}$ 는 독립인가?
+> **각 교차로에서 (들어오는 흐름의 합) = (나가는 흐름의 합).**
 
-$$\left[\begin{array}{ccc|c} 1 & 4 & 2 & 0 \\ 2 & 5 & 1 & 0 \\ 3 & 6 & 0 & 0 \end{array}\right] \xrightarrow{R_2 - 2R_1,\ R_3 - 3R_1} \left[\begin{array}{ccc|c} 1 & 4 & 2 & 0 \\ 0 & -3 & -3 & 0 \\ 0 & -6 & -6 & 0 \end{array}\right] \xrightarrow{R_3 - 2R_2} \left[\begin{array}{ccc|c} 1 & 4 & 2 & 0 \\ 0 & -3 & -3 & 0 \\ 0 & 0 & 0 & 0 \end{array}\right]$$
+**예제**: 세 교차로 A, B, C. 외부 유입은 A 로 100, B 로 20 이고 외부 유출은 B 에서 50, C 에서 70. 도로 $x_1$: A→B, $x_2$: A→C, $x_3$: B→C.
 
-* 3열에 피벗이 없다 → $x_3$ 가 **자유변수** → 자명하지 않은 해가 있다 → **일차종속.**
-* 구체적인 관계식: $x_3 = 1$ 로 두면 $x_2 = -1$, $x_1 = 2$, 즉 $\;2\mathbf{v}_1 - \mathbf{v}_2 + \mathbf{v}_3 = \mathbf{0}$.
-  검산: $2(1,2,3) - (4,5,6) + (2,1,0) = (2-4+2,\ 4-5+1,\ 6-6+0) = (0,0,0)$ ✓
-* 같은 말: $\mathbf{v}_3 = -2\mathbf{v}_1 + \mathbf{v}_2$ 처럼 하나가 나머지의 일차결합.
+$$\begin{cases} \text{A}: & x_1 + x_2 = 100 \\ \text{B}: & x_1 + 20 = x_3 + 50 \ \Rightarrow\ x_1 - x_3 = 30 \\ \text{C}: & x_2 + x_3 = 70 \end{cases}$$
 
-## 3. 작은 집합들의 판정
+* 첨가행렬을 소거하면 셋째 식이 (첫째 − 둘째)라서 **0 행**이 생깁니다. 자유변수 하나 → 해는 무수히 많음.
+* 일반해: $x_1 = 30 + x_3,\ x_2 = 70 - x_3,\ x_3$ 자유 → $\;\mathbf{x} = \begin{bmatrix} 30 \\ 70 \\ 0 \end{bmatrix} + x_3\begin{bmatrix} 1 \\ -1 \\ 1 \end{bmatrix}$
+* **현실적 제약**: 흐름은 음수가 될 수 없으므로 $x_1, x_2, x_3 \ge 0$ → $0 \le x_3 \le 70$.
+* 해석: 한 도로(예: $x_3$)의 교통량을 측정·통제하면 나머지가 모두 결정됩니다. 슬라이더로 $x_3$ 를 움직이며 확인하세요.
 
-| 집합 | 일차독립 조건 |
+> [!note] 총량 보존 조건
+> 네트워크 전체에서 **총 유입 = 총 유출** (여기서는 $100 + 20 = 50 + 70$) 이어야 연립방정식이 consistent 합니다.
+
+## 3. 화학 반응식의 균형 (Balancing Chemical Equations)
+
+화학 반응식에서 **원소별 원자 수는 반응 전후에 같아야** 합니다. 각 물질의 계수를 미지수로 두면 **동차 연립방정식**이 됩니다.
+
+**예제 (프로판 연소)**: $\;x_1\,\mathrm{C_3H_8} + x_2\,\mathrm{O_2} \to x_3\,\mathrm{CO_2} + x_4\,\mathrm{H_2O}$
+
+| 원소 | 식 (좌 = 우) |
 | :--- | :--- |
-| 벡터 하나 $\{\mathbf{v}\}$ | $\mathbf{v} \ne \mathbf{0}$ 일 때 독립 ($\{\mathbf{0}\}$ 는 종속) |
-| 벡터 둘 $\{\mathbf{v}_1, \mathbf{v}_2\}$ | 한 벡터가 다른 벡터의 **스칼라배가 아닐 때** 독립 (기하적으로 **평행하지 않음**) |
-| 영벡터를 포함한 집합 | **항상 종속** ($1\cdot\mathbf{0} + 0\cdot\mathbf{v}_2 + \cdots = \mathbf{0}$) |
+| C | $3x_1 = x_3$ |
+| H | $8x_1 = 2x_4$ |
+| O | $2x_2 = 2x_3 + x_4$ |
 
-* $\mathbb{R}^2$ 의 두 벡터는 평행하면 종속, 아니면 독립. $\mathbb{R}^3$ 의 세 벡터는 **한 평면 위에 있으면 종속**, 아니면 독립입니다.
+이항해서 $\begin{bmatrix} 3 & 0 & -1 & 0 \\ 8 & 0 & 0 & -2 \\ 0 & 2 & -2 & -1 \end{bmatrix}\mathbf{x} = \mathbf{0}$. 소거하면 $x_4$ 가 자유변수이고
+$$\mathbf{x} = x_4\begin{bmatrix} \tfrac14 \\ \tfrac54 \\ \tfrac34 \\ 1 \end{bmatrix}$$
+계수는 **가장 작은 양의 정수**로 고르므로 $x_4 = 4$ : $(x_1, x_2, x_3, x_4) = (1, 5, 3, 4)$, 즉
+$$\mathrm{C_3H_8} + 5\,\mathrm{O_2} \to 3\,\mathrm{CO_2} + 4\,\mathrm{H_2O}$$
 
-## 4. 종속성에 관한 정리들
+* 동차 연립방정식이므로 항상 자명해가 있지만 우리는 **자명하지 않은 해**가 필요합니다. 그래서 자유변수가 존재해야 하고, 그것을 정수로 스케일합니다.
+* 검산: C: $3 = 3$, H: $8 = 8$, O: $10 = 6 + 4$ ✓.
 
-> [!abstract] Theorem (종속의 특징)
-> $p \ge 2$ 개의 벡터 $\{\mathbf{v}_1, \dots, \mathbf{v}_p\}$ 가 **일차종속 ⇔ 적어도 한 벡터가 나머지 벡터들의 일차결합**이다.
-> (더 정확히는 $\mathbf{v}_1 \ne \mathbf{0}$ 일 때, 종속이면 어떤 $\mathbf{v}_j$ ($j \ge 2$)가 **앞선** 벡터들 $\mathbf{v}_1, \dots, \mathbf{v}_{j-1}$ 의 일차결합.)
+**예제 (철의 산화)**: $\;x_1\,\mathrm{Fe} + x_2\,\mathrm{O_2} \to x_3\,\mathrm{Fe_2O_3}$. Fe: $x_1 = 2x_3$, O: $2x_2 = 3x_3$. $x_3 = 2$ 로 두면 $(x_1, x_2, x_3) = (4, 3, 2)$, 즉 $4\,\mathrm{Fe} + 3\,\mathrm{O_2} \to 2\,\mathrm{Fe_2O_3}$.
 
-> [!abstract] Theorem (벡터가 너무 많으면)
-> $\mathbb{R}^n$ 에서 벡터의 **개수 $p$ 가 성분 수 $n$ 보다 크면**($p > n$) 집합은 **항상 일차종속**입니다.
-> 이유: $A = [\,\mathbf{v}_1 \cdots \mathbf{v}_p\,]$ 는 $n \times p$ 이고 열이 행보다 많으므로 자유변수가 반드시 생깁니다.
+## 4. 전기회로 (Electrical Networks) — 선형 모델
 
-* 위 정리로 $\mathbb{R}^2$ 의 벡터 3개는 항상 종속입니다. 벡터를 머리-꼬리로 이어 붙이면 **닫힌 삼각형**이 만들어지는 가중치가 존재한다는 뜻입니다. 슬라이더로 직접 확인해 보세요.
+* **옴의 법칙**: 저항 $R$ 양단의 전압강하는 $V = IR$.
+* **키르히호프 전압 법칙**: 닫힌 회로 하나를 한 바퀴 돌 때 **전압강하의 합 = 전원 전압의 합**.
+* 각 고리에 **고리 전류** $I_1, I_2, \dots$ 를 정의하면 공유 저항에는 두 전류의 차가 흐릅니다.
 
-## 5. Span 과의 관계 (1.3, 1.4절과 연결)
+**예제**: 고리 1 에는 저항 $4\,\Omega$ 와 공유 저항 $2\,\Omega$, 전원 $14\,\mathrm{V}$. 고리 2 에는 저항 $3\,\Omega$ 와 공유 저항 $2\,\Omega$, 전원 $4\,\mathrm{V}$.
 
-* 종속 집합에서 군더더기 벡터를 하나 빼도 **Span 은 그대로**입니다.
-* 독립 집합은 **더 줄이면 Span 이 작아집니다.** 즉 "Span 을 만들어 내는 데 필요한 최소한의 벡터" 가 독립 집합입니다.
-* $A\mathbf{x} = \mathbf{b}$ 가 해를 가질 때, 열이 독립이면 그 해는 **유일**합니다 (동차 방정식의 자명해뿐이므로 $\mathbf{p} + \mathbf{0}$).
+$$
+\begin{cases} (4 + 2)I_1 - 2I_2 = 14 \\ -2I_1 + (3 + 2)I_2 = 4 \end{cases}
+\quad\Longleftrightarrow\quad
+\begin{bmatrix} 6 & -2 \\ -2 & 5 \end{bmatrix}\begin{bmatrix} I_1 \\ I_2 \end{bmatrix} = \begin{bmatrix} 14 \\ 4 \end{bmatrix}
+$$
 
-## 6. 흔한 실수
+* $R_2 \leftarrow R_2 + \tfrac13 R_1$ → $\left[\,0\ \ \tfrac{13}{3}\ |\ \tfrac{26}{3}\,\right]$ → $I_2 = 2\,\mathrm{A}$, 이어서 $6I_1 = 14 + 4$ → $I_1 = 3\,\mathrm{A}$.
+* 검산: $6(3) - 2(2) = 14$ ✓, &nbsp; $-2(3) + 5(2) = 4$ ✓.
 
-* "세 벡터 중 **두 벡터씩 짝을 지어** 평행하지 않으니 독립" — 틀립니다. 셋 중 하나가 **나머지 둘의 일차결합**일 수 있습니다 (예: 위의 $\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3$ 는 어느 두 개도 평행하지 않지만 종속).
-* 독립성 판정은 **계수행렬 $A$ 의 각 열이 피벗 열인지**로 합니다. 우변이 $\mathbf{0}$ 인 첨가열은 소거해도 계속 0 이라 판정에 아무 영향이 없으니 신경 쓰지 않아도 됩니다.
-* 종속과 "$\mathbf{0}$ 이 Span 에 있음" 을 혼동함. $\mathbf{0}$ 은 언제나 Span 에 있습니다.
+## 5. 정리: 세 응용의 공통점
+
+| 응용 | 미지수 | 법칙 | 해집합의 특징 |
+| :--- | :--- | :--- | :--- |
+| 교통 흐름 | 각 도로의 교통량 | 유입 = 유출 | 자유변수 존재 (비동차), 음수 제약 |
+| 화학 반응식 | 각 물질의 계수 | 원자 수 보존 | 동차, 자유변수를 정수로 스케일 |
+| 전기회로 | 고리 전류 | 키르히호프·옴 | 보통 유일해 (정사각 계수행렬) |
+
+> [!summary] 이번 주 정리
+> 1.8–1.9: 선형변환 $T(\mathbf{x}) = A\mathbf{x}$, 표준행렬의 열은 기저벡터의 상, 전사 ⇔ 모든 행에 피벗, 일대일 ⇔ 모든 열에 피벗.
+> 1.6/1.10: 실세계 문제도 **"미지수 설정 → 균형 법칙 → 연립방정식 → RREF → 해석"** 의 같은 틀로 푼다.

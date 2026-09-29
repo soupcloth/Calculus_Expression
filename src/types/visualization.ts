@@ -64,7 +64,8 @@ export type VizType =
   | 'linear-dependence'
   | 'solution-set-2d'
   | 'linear-transformation'
-  | 'network-flow';
+  | 'network-flow'
+  | 'matrix-vector';
 
 interface VizBase<T extends VizType, P> {
   vizId: string;
@@ -365,6 +366,24 @@ export interface NetworkFlowParams {
   t: RangeParam;
 }
 
+// ── 1.4 행렬과 벡터의 곱 Ax ────────────────────────────────────
+export interface MatrixVectorPreset {
+  id: string;
+  label: string;
+  /** m×n 행렬 (행 단위) */
+  A: number[][];
+  /** 처음 x (길이 n) */
+  x: number[];
+  note?: string;
+}
+
+export interface MatrixVectorParams {
+  presets: MatrixVectorPreset[];
+  initialPresetId: string;
+  /** x 슬라이더 범위 */
+  xRange: RangeParam;
+}
+
 export type VisualizationInfo =
   | VizBase<'epsilon-delta', EpsilonDeltaParams>
   | VizBase<'squeeze', SqueezeParams>
@@ -384,7 +403,8 @@ export type VisualizationInfo =
   | VizBase<'linear-dependence', LinearDependenceParams>
   | VizBase<'solution-set-2d', SolutionSet2DParams>
   | VizBase<'linear-transformation', LinearTransformationParams>
-  | VizBase<'network-flow', NetworkFlowParams>;
+  | VizBase<'network-flow', NetworkFlowParams>
+  | VizBase<'matrix-vector', MatrixVectorParams>;
 
 export type VizOf<T extends VizType> = Extract<VisualizationInfo, { vizType: T }>;
 

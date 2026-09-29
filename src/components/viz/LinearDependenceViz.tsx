@@ -75,8 +75,18 @@ export function LinearDependenceViz({ info }: VizProps<'linear-dependence'>) {
           </button>
         ))}
         {count === 2 && (
-          <button type="button" onClick={() => setVs((p) => [p[0], [-p[0][0] * 2, -p[0][1] * 2], p[2]])} className="rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-200 hover:bg-slate-50">
-            v₂ = −2v₁ 로 만들기 (종속)
+          <>
+            <button type="button" onClick={() => setVs((p) => [[1, 0], [1, 2], p[2]])} className="rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-200 hover:bg-slate-50">
+              슬라이드 예: (1,0), (1,2) — 독립
+            </button>
+            <button type="button" onClick={() => setVs((p) => [[1, 2], [1.5, 3], p[2]])} className="rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-200 hover:bg-slate-50">
+              (1,2)와 평행한 벡터 — 종속 ((1,2), (3,6) 같은 경우)
+            </button>
+          </>
+        )}
+        {count === 3 && (
+          <button type="button" onClick={() => setVs([[1, 0], [1, 2], [3, 4]])} className="rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-200 hover:bg-slate-50">
+            슬라이드 예: (1,0), (1,2), (3,4)
           </button>
         )}
       </div>

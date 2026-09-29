@@ -1,75 +1,89 @@
 ---
 course: MATH 1B03
-week: 2
-topic: Existence and Uniqueness Theorem
+week: 3
+topic: Section 1.4 - The Matrix Equation Ax = b
+source: 1B03_section1.4.pdf
 tags:
   - math1b03
   - linear-algebra
-  - existence-uniqueness
+  - matrix-equation
   - lecture-note
 ---
 
-# 1.2 Row Reduction and Echelon Forms (2주차 · 강의 4)
+# Section 1.4 The Matrix Equation Ax = b (강의 슬라이드 정리)
 
-> [!info] 이번 주 할 일 (일정표 기준)
-> * **Matlab 소개** (Matlab 설치). Childsmath 의 *Matlab Lab 1* 을 열어 **Tutorial 1** 을 끝낸 뒤 Lab 1 문제를 시작합니다.
-> * 교재 1.2, 1.3 읽기. 추천 연습문제: 1.2절 1–4, 7–14, 21–34 / 1.3절 5, 6, 9–14, 17, 18, 21, 23–32
-> * **Assignment 1 마감: 9월 19일 토요일 11:59pm.** 이어서 Assignment 2 시작.
+> [!warning] 이 노트에 대하여
+> 슬라이드 `1B03_section1.4.pdf`(12장)의 순서를 따랐습니다. **"Example(s):" 칸이 5곳 비어 있어서** 제가 만든 예제를 넣었고 **[슬라이드 빈칸 → 제작 예제]** 로 표시했습니다.
 
-## 1. 존재성과 유일성 정리 (Existence and Uniqueness Theorem)
+> [!info] 이번 주 할 일 (일정표 기준, 3주차)
+> * 교재 1.4, 1.5, 1.7 읽기. 추천 연습문제: 1.4절 1–36 / 1.5절 1–36, 45–48 / 1.7절 1–44
+> * **Assignment 2 마감: 9월 26일 토요일 11:59pm.** 이어서 Assignment 3 시작.
+> * Matlab **Lab 1** 계속 진행.
 
-1.1절에서 던진 두 질문 — **해가 있는가? 있다면 하나뿐인가?** — 에 대한 답은 첨가행렬의 **피벗 위치**만 보면 나옵니다.
+## 1. 행렬과 벡터의 곱 (Product of a Matrix and a Vector)
 
-> [!abstract] 정리
-> 선형연립방정식의 첨가행렬 $[\,A \mid \mathbf{b}\,]$ 에 대해
-> 1. 연립방정식이 **consistent** ⇔ 첨가행렬의 **맨 오른쪽 열이 피벗 열이 아니다**
->    ⇔ 사다리꼴에 $[\,0\ \cdots\ 0\ |\ b\,]$ ($b \ne 0$) 꼴의 행이 **없다**.
-> 2. consistent 일 때 → **자유변수가 없으면 유일해**, **자유변수가 하나라도 있으면 무수히 많은 해**.
+> [!abstract] Definition
+> $A$ 가 **$m \times n$ 행렬**이고 열이 $\mathbf{a}_1, \dots, \mathbf{a}_n$ 이며 $\mathbf{x} \in \mathbb{R}^n$ 일 때, $A$ 와 $\mathbf{x}$ 의 **곱** $A\mathbf{x}$ 는 **$A$ 의 열들의 일차결합이며, $\mathbf{x}$ 의 대응하는 성분이 가중치**입니다.
+> $$A\mathbf{x} = \big[\,\mathbf{a}_1\ \ \mathbf{a}_2\ \ \cdots\ \ \mathbf{a}_n\,\big]\begin{bmatrix} x_1 \\ \vdots \\ x_n \end{bmatrix} = x_1\mathbf{a}_1 + x_2\mathbf{a}_2 + \cdots + x_n\mathbf{a}_n$$
 
-* 1번의 이유: $[\,0\ \cdots\ 0\ |\ b\,]$ 는 방정식 $0 = b$ 를 뜻하므로 $b \ne 0$ 이면 모순입니다.
-* 2번의 이유: 자유변수는 **아무 값이나** 가질 수 있어서 값을 바꿀 때마다 새로운 해가 생깁니다.
+* $A\mathbf{x}$ 가 **정의되려면** $A$ 의 **열의 수 = $\mathbf{x}$ 의 성분 수** 여야 합니다. 결과는 $\mathbb{R}^m$ 의 벡터입니다.
 
-## 2. 세 가지 결과를 눈으로 보기
+> [!example] [슬라이드 빈칸 → 제작 예제 1, 2] Product of a Matrix and a Vector
+> $$A = \begin{bmatrix} 1 & 2 & -1 \\ 0 & -5 & 3 \end{bmatrix},\quad \mathbf{x} = \begin{bmatrix} 4 \\ 3 \\ 7 \end{bmatrix}: \quad A\mathbf{x} = 4\begin{bmatrix} 1 \\ 0 \end{bmatrix} + 3\begin{bmatrix} 2 \\ -5 \end{bmatrix} + 7\begin{bmatrix} -1 \\ 3 \end{bmatrix} = \begin{bmatrix} 4 + 6 - 7 \\ 0 - 15 + 21 \end{bmatrix} = \begin{bmatrix} 3 \\ 6 \end{bmatrix}$$
+> 계산 방식을 두 가지로 비교해 보세요(열의 일차결합 vs 행-벡터 규칙).
+>
+> 예제 2 (크기 조건 확인): $2 \times 3$ 행렬 $A$ 에 성분이 **2개**인 벡터를 곱하는 것은 **정의되지 않습니다** — 열이 3개이므로 $\mathbf{x}$ 의 성분도 3개여야 합니다.
 
-| 사다리꼴의 모양 | 결론 |
-| :--- | :--- |
-| 마지막(첨가) 열에 피벗이 있다 | **inconsistent (해 없음)** |
-| 피벗이 모든 **변수 열**에 하나씩 있다 (자유변수 0개) | consistent, **유일해** |
-| 첨가열에 피벗은 없고 피벗이 **없는 변수 열**이 있다 | consistent, **무수히 많은 해** |
+## 2. 동치인 표현 (Equivalent Representations)
 
-* **해 없음**: 행 소거 도중 $[\,0\ 0\ 0\ |\ 3\,]$ 같은 행이 나타납니다. 끝까지 진행해서 확인해 보세요.
-* **유일해**: 3×3 예제에서 피벗이 세 변수 열에 모두 있었습니다.
-* **무수히 많은 해**: 자유변수의 개수 = 피벗이 없는 변수 열의 개수.
+> [!summary] Theorem
+> $A$ 가 $m \times n$ 행렬이고 열이 $\mathbf{a}_1, \dots, \mathbf{a}_n$, $\mathbf{b} \in \mathbb{R}^m$ 일 때, 다음 **세 개는 모두 같은 해집합**을 가집니다.
+> 1. **행렬방정식** $A\mathbf{x} = \mathbf{b}$
+> 2. **벡터방정식** $x_1\mathbf{a}_1 + x_2\mathbf{a}_2 + \cdots + x_n\mathbf{a}_n = \mathbf{b}$
+> 3. **첨가행렬** $[\,\mathbf{a}_1\ \ \mathbf{a}_2\ \ \cdots\ \ \mathbf{a}_n\ \ \mathbf{b}\,]$ 를 가진 **연립방정식**
 
-## 3. 연립방정식을 푸는 표준 절차 (5단계)
+## 3. 해의 존재성 (Existence of Solutions)
 
-1. 연립방정식의 **첨가행렬**을 쓴다.
-2. **전진 단계**로 사다리꼴을 만든다. 이때 **consistent 한지** 판단한다 (맨 오른쪽 열이 피벗 열이면 여기서 끝: 해 없음).
-3. consistent 이면 **후진 단계**로 기약 사다리꼴(RREF)을 만든다.
-4. RREF 를 방정식으로 다시 쓴다.
-5. **기본변수를 자유변수로 표현**해서 일반해를 쓴다.
+> [!summary] Fact
+> 방정식 $A\mathbf{x} = \mathbf{b}$ 는 **$\mathbf{b}$ 가 $A$ 의 열들의 일차결합일 때, 그리고 그때에만** 해를 가집니다.
 
-**예제** (앞 강의의 교환이 필요한 행렬): 첨가행렬
-$$\left[\begin{array}{ccccc|c} 0 & 3 & -6 & 6 & 4 & -5 \\ 3 & -7 & 8 & -5 & 8 & 9 \\ 3 & -9 & 12 & -9 & 6 & 15 \end{array}\right]$$
-의 RREF 는
-$$\left[\begin{array}{ccccc|c} 1 & 0 & -2 & 3 & 0 & -24 \\ 0 & 1 & -2 & 2 & 0 & -7 \\ 0 & 0 & 0 & 0 & 1 & 4 \end{array}\right]$$
-피벗 열이 1, 2, 5 열이고 첨가열은 피벗이 아니므로 **consistent**. 자유변수는 $x_3, x_4$ 이며 일반해는
-$$\begin{cases} x_1 = -24 + 2x_3 - 3x_4 \\ x_2 = -7 + 2x_3 - 2x_4 \\ x_3,\ x_4 \ \text{자유} \\ x_5 = 4 \end{cases}$$
+> [!example] [슬라이드 빈칸 → 제작 예제] Existence of Solutions
+> $A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$ 은 둘째 열이 첫 열의 2배($\mathbf{a}_2 = 2\mathbf{a}_1$)라서 열들의 일차결합은 모두 직선 $y = 2x$ 위에 있습니다. 따라서 $\mathbf{b} = (1, 2)$ 는 $A\mathbf{x} = \mathbf{b}$ 가 **해를 가지고**, $\mathbf{b} = (1, 3)$ 은 **해가 없습니다.**
 
-## 4. 크기만 보고 알 수 있는 사실
+> [!abstract] Theorem
+> $A$ 가 $m \times n$ 행렬일 때 다음 네 명제는 **논리적으로 동치**입니다 (모두 참이거나 모두 거짓).
+> a. **각** $\mathbf{b} \in \mathbb{R}^m$ 에 대해 방정식 $A\mathbf{x} = \mathbf{b}$ 가 **해를 가진다**.
+> b. **각** $\mathbf{b} \in \mathbb{R}^m$ 이 $A$ 의 열들의 **일차결합**이다.
+> c. $A$ 의 열들이 $\mathbb{R}^m$ 을 **생성(span)** 한다.
+> d. $A$ 가 **모든 행에 피벗 위치**를 가진다.
 
-$m \times n$ 계수행렬 $A$ (식 $m$ 개, 미지수 $n$ 개)에 대해:
+> [!danger] Note (슬라이드 강조)
+> 이 정리는 **계수행렬 $A$** 에 관한 것이지 **첨가행렬이 아닙니다!**
 
-* 피벗 개수는 $\min(m, n)$ 을 넘을 수 없습니다 (행마다 피벗이 최대 1개, 열마다 최대 1개).
-* **미지수가 식보다 많으면** ($n > m$): 자유변수가 반드시 생기므로 **유일해가 될 수 없습니다**. (consistent 라면 무수히 많은 해)
-* 식이 미지수보다 많으면 ($m > n$): inconsistent 일 가능성이 높지만, 남는 식이 다른 식들의 조합이면 consistent 일 수 있습니다.
+> [!example] [슬라이드 빈칸 → 제작 예제] Examples
+> * $A = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}$ ($3 \times 2$): 열이 2개뿐이라 $\mathbb{R}^3$ 을 생성할 수 없습니다. 셋째 행에 피벗이 없으므로(d 실패) 모든 $\mathbf{b}$ 에 대해 풀리지는 않습니다.
+> * $A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$ ($2 \times 2$): $\det = 4 - 6 = -2 \ne 0$ 이라 두 열이 독립 → 모든 행에 피벗 → 모든 $\mathbf{b}$ 에 대해 해가 있습니다.
 
-> [!note] 예: 식이 2개, 미지수가 3개
-> $\begin{cases} x_1 + x_2 + x_3 = 1 \\ x_1 - x_2 + x_3 = 3 \end{cases}$ 는 자유변수가 있어 유일해가 없습니다. 해가 있다면 (여기서는 있다) 무수히 많습니다.
+## 4. Ax 의 계산 (Computation of Ax)
 
-## 5. 자주 하는 실수
+> [!abstract] Row–Vector Rule for Computing $A\mathbf{x}$
+> 곱 $A\mathbf{x}$ 가 정의될 때, $A\mathbf{x}$ 의 **$i$ 번째 성분**은 **$A$ 의 $i$ 번째 행의 성분들과 벡터 $\mathbf{x}$ 의 대응하는 성분들의 곱의 합**입니다.
+> $$(A\mathbf{x})_i = a_{i1}x_1 + a_{i2}x_2 + \cdots + a_{in}x_n$$
 
-* **맨 오른쪽 열이 피벗 열인지 확인하지 않고** 해를 적는다 → inconsistent 를 놓침.
-* 사다리꼴에서 멈추고 RREF 를 만들지 않았는데 **바로 일반해를 읽어 버린다** (읽으려면 RREF 가 편함).
-* **자유변수를 선택할 때** 피벗 열을 자유변수로 착각한다. 피벗이 **없는** 열이 자유변수입니다.
-* 검산 없이 답을 쓴다. 원래 식에 대입해서 확인하세요.
+> [!example] [슬라이드 빈칸 → 제작 예제] Computation of Ax
+> 위 예제의 첫 성분: $1\cdot 4 + 2\cdot 3 + (-1)\cdot 7 = 3$, 둘째 성분: $0\cdot 4 + (-5)\cdot 3 + 3\cdot 7 = 6$. **열의 일차결합으로 계산한 결과 $(3, 6)$ 과 같습니다.**
+
+## 5. Ax 의 성질 (Properties of the Matrix-Vector Product)
+
+> [!abstract] Theorem
+> $A$ 가 $m \times n$ 행렬, $\mathbf{u}, \mathbf{v} \in \mathbb{R}^n$, $c$ 가 스칼라일 때
+> a. $A(\mathbf{u} + \mathbf{v}) = A\mathbf{u} + A\mathbf{v}$
+> b. $A(c\mathbf{u}) = c\,A(\mathbf{u})$
+
+이 두 성질이 1.8절에서 **선형변환의 정의**가 됩니다.
+
+## 6. 자주 하는 실수
+
+* $A\mathbf{x}$ 의 **크기 조건**을 무시한다 ($m \times n$ 곱하기 $n \times 1$).
+* 존재성 정리를 **첨가행렬**에 적용한다 — 모든 행에 피벗이 있는지는 **$A$ 만** 봅니다.
+* "$A\mathbf{x} = \mathbf{b}$ 가 (어떤 하나의 $\mathbf{b}$ 에 대해) 해를 갖는다" 와 "**모든** $\mathbf{b}$ 에 대해 해를 갖는다" 를 혼동한다.

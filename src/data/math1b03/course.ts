@@ -3,42 +3,26 @@ import { loadLectures, type LectureMeta, type VizAnchor } from '../loadLectures'
 import { math1b03Visualizations } from './visualizations';
 
 /**
- * MATH 1B03 (Linear Algebra I) — 일정표의 절 제목(1.1–1.10)을 따라 주 3회 강의로 정리한 노트.
- * 노트는 content/math1b03/lecture-N.md, 주차 표기는 날짜 대신 `when` 으로 보여준다.
+ * MATH 1B03 (Linear Algebra I) — 강의 슬라이드 PDF 한 개(= 교재 절 하나)를 강의 하나로 정리한 노트.
+ * 노트는 content/math1b03/lecture-N.md, 슬라이드의 원본 파일명은 frontmatter 의 `source` 에 적혀 있다.
+ * 일정표에서 확인되는 주차는 날짜 대신 `when` 으로 보여준다.
  */
-const W1 = '1주차 · Sept 7–11';
-const W2 = '2주차 · Sept 14–18';
-const W3 = '3주차 · Sept 21–25';
-const W4 = '4주차 · Sept 28–Oct 2';
-
 const f = (n: number) => `math1b03/lecture-${n}.md`;
 
 const lectureMetas: LectureMeta[] = [
-  { number: 1, file: f(1), when: W1, title: '선형연립방정식', topics: [{ code: '1.1', title: 'Systems of Linear Equations' }] },
+  { number: 1, file: f(1), when: '1주차 · Sept 7–11', title: '선형연립방정식', topics: [{ code: '1.1', title: 'Systems of Linear Equations' }] },
+  { number: 2, file: f(2), when: '1–2주차 · Sept 7–18', title: '행 소거법과 사다리꼴', topics: [{ code: '1.2', title: 'Row Reduction and Echelon Forms' }] },
+  { number: 3, file: f(3), when: '2주차 · Sept 14–18', title: '벡터방정식과 Span', topics: [{ code: '1.3', title: 'Vector Equations' }] },
+  { number: 4, file: f(4), when: '3주차 · Sept 21–25', title: '행렬방정식 Ax = b', topics: [{ code: '1.4', title: 'The Matrix Equation Ax = b' }] },
+  { number: 5, file: f(5), when: '3주차 · Sept 21–25', title: '연립방정식의 해집합', topics: [{ code: '1.5', title: 'Solution Sets of Linear Systems' }] },
+  { number: 6, file: f(6), when: '3주차 · Sept 21–25', title: '일차독립', topics: [{ code: '1.7', title: 'Linear Independence' }] },
+  { number: 7, file: f(7), when: '4주차 · Sept 28–Oct 2', title: '선형변환 입문', topics: [{ code: '1.8', title: 'Introduction to Linear Transformations' }] },
+  { number: 8, file: f(8), when: '4주차 · Sept 28–Oct 2', title: '선형변환의 행렬', topics: [{ code: '1.9', title: 'The Matrix of a Linear Transformation' }] },
   {
-    number: 2,
-    file: f(2),
-    when: W1,
-    title: '기본행연산과 사다리꼴',
-    topics: [
-      { code: '1.1', title: 'Systems of Linear Equations' },
-      { code: '1.2', title: 'Row Reduction and Echelon Forms' },
-    ],
-  },
-  { number: 3, file: f(3), when: W1, title: '행 소거 알고리즘, 기본·자유변수', topics: [{ code: '1.2', title: 'Row Reduction and Echelon Forms' }] },
-  { number: 4, file: f(4), when: W2, title: '존재성·유일성 정리', topics: [{ code: '1.2', title: 'Row Reduction and Echelon Forms' }] },
-  { number: 5, file: f(5), when: W2, title: '벡터와 일차결합', topics: [{ code: '1.3', title: 'Vector Equations' }] },
-  { number: 6, file: f(6), when: W2, title: 'Span 과 벡터방정식', topics: [{ code: '1.3', title: 'Vector Equations' }] },
-  { number: 7, file: f(7), when: W3, title: '행렬방정식 Ax = b', topics: [{ code: '1.4', title: 'The Matrix Equation Ax = b' }] },
-  { number: 8, file: f(8), when: W3, title: '동차·비동차 해집합', topics: [{ code: '1.5', title: 'Solution Sets of Linear Systems' }] },
-  { number: 9, file: f(9), when: W3, title: '일차독립', topics: [{ code: '1.7', title: 'Linear Independence' }] },
-  { number: 10, file: f(10), when: W4, title: '선형변환 입문', topics: [{ code: '1.8', title: 'Introduction to Linear Transformations' }] },
-  { number: 11, file: f(11), when: W4, title: '선형변환의 행렬', topics: [{ code: '1.9', title: 'The Matrix of a Linear Transformation' }] },
-  {
-    number: 12,
-    file: f(12),
-    when: W4,
-    title: '선형연립방정식의 응용',
+    number: 9,
+    file: f(9),
+    when: '4주차 · 슬라이드 없음',
+    title: '응용 (보충)',
     topics: [
       { code: '1.6', title: 'Applications of Linear Systems' },
       { code: '1.10', title: 'Linear Models' },
@@ -48,32 +32,44 @@ const lectureMetas: LectureMeta[] = [
 
 /** `match` 가 들어 있는 줄의 끝에 [시각화 실행] 버튼이 붙는다 */
 const vizAnchors: VizAnchor[] = [
-  { lecture: 1, match: '계수를 직접 바꾸며 세 경우를 오가 보세요', vizId: 'linear-system-2d', label: '두 직선의 교점 조작하기' },
+  // 1.1
+  { lecture: 1, match: '계수를 바꾸며 세 경우를 오가 보세요', vizId: 'linear-system-2d', label: '두 직선의 교점 조작하기' },
   { lecture: 1, match: '각 단계를 하나씩 눌러 확인해 보세요', vizId: 'row-reduction', label: '행 소거 단계별로 보기', options: { example: 'unique' } },
 
-  { lecture: 2, match: '단계별로 피벗 위치가 어떻게 잡히는지 눌러서 확인하세요', vizId: 'row-reduction', label: '피벗 위치 따라가기', options: { example: 'interchange' } },
+  // 1.2
+  { lecture: 2, match: '단계 하나하나를 눌러 확인해 보세요', vizId: 'row-reduction', label: '피벗 위치 따라가기', options: { example: 'interchange' } },
+  { lecture: 2, match: '예제 셋을 모두 단계별로 눌러 볼 수 있습니다', vizId: 'row-reduction', label: '세 경우 단계별로 보기', options: { example: 'inconsistent' } },
+  { lecture: 2, match: '검산: $x_2 = 1,\\ x_4 = 0$ 이면', vizId: 'row-reduction', label: '자유변수 예제 소거해 보기', options: { example: 'free' } },
 
-  { lecture: 3, match: '각 단계를 눌러서 어떤 연산이 어디를 바꾸는지 확인하세요', vizId: 'row-reduction', label: '전진·후진 단계 보기', options: { example: 'free' } },
+  // 1.3
+  { lecture: 3, match: '을 슬라이더로 맞추면 목표점', vizId: 'vector-combination', label: '일차결합으로 b 에 도달하기' },
+  { lecture: 3, match: '벡터를 바꿔 가며 확인해 보세요', vizId: 'vector-combination', label: 'Span 이 커졌다 줄어드는 모습' },
 
-  { lecture: 4, match: '끝까지 진행해서 확인해 보세요', vizId: 'row-reduction', label: '해가 없는 경우', options: { example: 'inconsistent' } },
-  { lecture: 4, match: '**예제** (앞 강의의 교환이 필요한 행렬)', vizId: 'row-reduction', label: '이 예제 직접 소거하기', options: { example: 'interchange' } },
+  // 1.4
+  { lecture: 4, match: '계산 방식을 두 가지로 비교해 보세요', vizId: 'matrix-vector', label: 'Ax 를 두 방식으로 계산하기' },
+  { lecture: 4, match: '이 정리는 **계수행렬 $A$** 에 관한 것이지', vizId: 'vector-combination', label: 'Ax = b 가 풀리는 조건 보기' },
+  { lecture: 4, match: '**열의 일차결합으로 계산한 결과 $(3, 6)$ 과 같습니다.**', vizId: 'matrix-vector', label: '행-벡터 규칙 확인하기', options: { example: 'a23' } },
 
-  { lecture: 5, match: '목표 $\\mathbf{b}$ 를 옮겨 가며', vizId: 'vector-combination', label: '일차결합으로 b 에 도달하기' },
-  { lecture: 6, match: '평행하지 않은 두 벡터를 늘이고 더해서 평면을 "덮는" 그림이 핵심입니다', vizId: 'vector-combination', label: 'Span 이 커졌다 줄어드는 모습' },
-  { lecture: 7, match: '목표 $\\mathbf{b}$ 에 도달할 수 있는지를 직접 그림으로 확인해 보세요', vizId: 'vector-combination', label: 'Ax = b 가 풀리는 조건 보기' },
+  // 1.5
+  { lecture: 5, match: '계수를 바꿔 보며 두 직선이 항상 평행함을 확인하세요', vizId: 'solution-set-2d', label: '특수해 + 동차해' },
+  { lecture: 5, match: '행 소거 도구에서 자유변수 예제를 끝까지 진행하면', vizId: 'row-reduction', label: '매개변수 벡터 형태 확인하기', options: { example: 'free' } },
 
-  { lecture: 8, match: '계수를 바꿔 보며 두 직선이 항상 평행함을 확인하세요', vizId: 'solution-set-2d', label: '특수해 + 동차해' },
+  // 1.7
+  { lecture: 6, match: '아래 그림에서 세 벡터를 머리-꼬리로 이으면', vizId: 'linear-dependence', label: '일차독립·종속 확인하기' },
 
-  { lecture: 9, match: '슬라이더로 직접 확인해 보세요', vizId: 'linear-dependence', label: '일차독립·종속 확인하기' },
+  // 1.8
+  { lecture: 7, match: '평면을 어떻게 변형하는지 볼 수 있습니다', vizId: 'linear-transformation', label: '선형변환 만져보기' },
+  { lecture: 7, match: '**원상이 없습니다.**', vizId: 'matrix-vector', label: '치역 안/밖 판정', options: { example: 'a32' } },
 
-  { lecture: 10, match: '행렬 $A$ 를 직접 바꾸며 격자가 어떻게 변하는지 살펴보세요', vizId: 'linear-transformation', label: '선형변환 만져보기' },
+  // 1.9
+  { lecture: 8, match: '아래 그림에서 이 변환을 선택하면', vizId: 'linear-transformation', label: '이 변환의 열 보기', options: { preset: 'slide19' } },
+  { lecture: 8, match: '(일반적인 전단은', vizId: 'linear-transformation', label: '전단 k = 3 보기', options: { preset: 'shear3' } },
+  { lecture: 8, match: '평면이 직선으로 찌그러집니다.', vizId: 'linear-transformation', label: '열이 종속인 사영 보기', options: { preset: 'project' } },
 
-  { lecture: 11, match: '프리셋을 눌러 열이 어디로 가는지', vizId: 'linear-transformation', label: '표준행렬의 열 확인하기' },
-  { lecture: 11, match: '**예제 3**: $x_1$축으로의 사영', vizId: 'linear-transformation', label: '열이 종속인 변환 보기' },
-
-  { lecture: 12, match: '첨가행렬을 소거하면 셋째 식이', vizId: 'row-reduction', label: '이 연립방정식 소거해 보기', options: { example: 'network' } },
-  { lecture: 12, match: '슬라이더로 $x_3$ 를 움직이며 확인하세요', vizId: 'network-flow', label: '교통 흐름 조작하기' },
-  { lecture: 12, match: '**예제 (프로판 연소)**', vizId: 'row-reduction', label: '반응식 균형 맞추기', options: { example: 'chemical' } },
+  // 1.6 + 1.10 (보충)
+  { lecture: 9, match: '첨가행렬을 소거하면 셋째 식이', vizId: 'row-reduction', label: '이 연립방정식 소거해 보기', options: { example: 'network' } },
+  { lecture: 9, match: '슬라이더로 $x_3$ 를 움직이며 확인하세요', vizId: 'network-flow', label: '교통 흐름 조작하기' },
+  { lecture: 9, match: '**예제 (프로판 연소)**', vizId: 'row-reduction', label: '반응식 균형 맞추기', options: { example: 'chemical' } },
 ];
 
 export const math1b03: Course = {

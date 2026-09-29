@@ -16,9 +16,10 @@ const lerpM = (A: M4, s: number): M4 => A.map((v, i) => (1 - s) * I[i] + s * v) 
  * T(x) = Ax. 표준행렬의 열은 T(e₁), T(e₂) — 기저벡터가 어디로 가는지만 알면 T 가 정해진다.
  * "변환 진행도" 슬라이더로 항등변환에서 A 까지 부드럽게 변형시켜 볼 수 있다.
  */
-export function LinearTransformationViz({ info }: VizProps<'linear-transformation'>) {
+export function LinearTransformationViz({ info, options }: VizProps<'linear-transformation'>) {
   const { presets, viewport } = info.params;
-  const [A, setA] = useState<M4>(info.params.initial);
+  // 본문 링크의 ?preset=<id> 로 특정 예제에서 시작할 수 있다
+  const [A, setA] = useState<M4>(() => presets.find((p) => p.id === options.preset)?.m ?? info.params.initial);
   const [s, setS] = useState(1);
   const [x, setX] = useState<Vec2>(info.params.vector);
   const dragging = useRef(false);
