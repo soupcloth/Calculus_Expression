@@ -1,9 +1,11 @@
 import type { Course, Lecture } from '../../types/course';
 import { extractVizLinks } from '../../lib/vizLink';
-import { formatLectureDate } from '../../lib/format';
+import { lectureBadge } from '../../lib/format';
 
 interface SidebarProps {
+  courses: Course[];
   course: Course;
+  onCourseChange: (courseId: string) => void;
   selectedId: string;
   onSelect: (lectureId: string) => void;
   /** 모바일에서 서랍(drawer)처럼 열림 */
@@ -14,7 +16,7 @@ interface SidebarProps {
 const countViz = (lecture: Lecture) =>
   lecture.sections.reduce((n, s) => n + extractVizLinks(s.markdown).length, 0);
 
-export function Sidebar({ course, selectedId, onSelect, open, onClose }: SidebarProps) {
+export function Sidebar({ courses, course, onCourseChange, selectedId, onSelect, open, onClose }: SidebarProps) {
   return (
     <>
       {open && <div className="fixed inset-0 z-30 bg-slate-900/30 md:hidden" onClick={onClose} aria-hidden />}
@@ -24,6 +26,24 @@ export function Sidebar({ course, selectedId, onSelect, open, onClose }: Sidebar
         }`}
       >
         <header className="border-b border-slate-200 px-5 py-4">
+          {courses.length > 1 && (
+            <div role="tablist" aria-label="과목 선택" className="mb-3 flex rounded-lg bg-slate-100 p-1">
+              {courses.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={c.id === course.id}
+                  onClick={() => onCourseChange(c.id)}
+                  className={`flex-1 rounded-md px-2 py-1.5 text-sm font-medium transition ${
+                    c.id === course.id ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {c.code}
+                </button>
+              ))}
+            </div>
+          )}
           <p className="text-xs font-semibold tracking-wide text-indigo-600">{course.code}</p>
           <h1 className="mt-0.5 text-[15px] font-semibold leading-snug text-slate-900">{course.title}</h1>
           <p className="mt-1 text-xs text-slate-500">
@@ -47,8 +67,12 @@ export function Sidebar({ course, selectedId, onSelect, open, onClose }: Sidebar
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span>Lecture {lecture.number}</span>
-                      <time dateTime={lecture.date}>{formatLectureDate(lecture.date)}</time>
+                      <span className={lecture.kind === 'foundation' ? 'font-semibold text-emerald-700' : undefined}>
+                        {lectureBadge(lecture).label}
+                      </span>
+                      {lectureBadge(lecture).date && (
+                        <time dateTime={lecture.date || undefined}>{lectureBadge(lecture).date}</time>
+                      )}
                     </div>
                     <div className={`mt-0.5 text-sm font-medium ${active ? 'text-indigo-900' : 'text-slate-800'}`}>
                       {lecture.title}

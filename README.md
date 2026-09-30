@@ -49,3 +49,14 @@ src/
 2. `components/viz/XxxViz.tsx` 작성 (`Plot` 위에 레이어를 그리는 방식)
 3. `VizRenderer.tsx` 에 case 추가 — 빠뜨리면 타입 에러로 알려줌
 4. `data/visualizations.ts` 에 항목 추가 후 본문에서 `viz:<vizId>` 로 링크
+
+## 과목 추가하기
+
+사이드바 위쪽의 탭(MATH 1X03 / MATH 1B03)에서 과목을 고릅니다.
+
+1. 노트를 `content/<과목>/lecture-N.md` 에 마크다운으로 쓴다 (수식은 KaTeX, 콜아웃은 `> [!note]` 형식).
+2. `src/data/<과목>/course.ts` 에 강의 메타데이터와 시각화 버튼 위치(`vizAnchors`)를 쓴다.
+3. `src/data/<과목>/visualizations.ts` 에 시각화 메타데이터를 쓴다.
+4. `src/data/index.ts` 의 `courses` 배열에 과목을 추가한다.
+
+MATH 1B03 노트는 강의 슬라이드 PDF(1.1, 1.2, 1.3, 1.4, 1.5, 1.7, 1.8, 1.9)의 순서와 정의를 따라 정리한 것입니다. 슬라이드의 빈 "Example:" 칸은 제작 예제로 채우고 노트에 [슬라이드 빈칸 → 제작 예제] 로 표시했습니다. 1.6, 1.10 은 슬라이드가 없어 "보충" 노트입니다.

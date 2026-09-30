@@ -14,7 +14,7 @@ import { Legend, StatusBanner } from '../common/Legend';
  * δ 띠 안의 곡선이 전부 ε 띠 안에 있으면(초록) 조건 성립, 하나라도 벗어나면(빨강) 실패.
  */
 export function EpsilonDeltaViz({ info }: VizProps<'epsilon-delta'>) {
-  const { fn, a, L, epsilon, delta, viewport, deltaRuleLatex } = info.params;
+  const { fn, a, L, epsilon, delta, viewport, deltaRuleLatex, fnLatex } = info.params;
   const { f, latex } = FUNCTIONS[fn];
 
   const [eps, setEps] = useState(epsilon.initial);
@@ -38,7 +38,7 @@ export function EpsilonDeltaViz({ info }: VizProps<'epsilon-delta'>) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-slate-600">
-        <Tex>{String.raw`f(x) = ${latex},\quad a = ${a},\quad L = ${L}`}</Tex>
+        <Tex>{String.raw`${fnLatex ?? `f(x) = ${latex}`},\quad a = ${a},\quad L = ${L}`}</Tex>
       </p>
 
       <Plot viewport={viewport} ariaLabel="엡실론-델타 정의 그래프">

@@ -18,10 +18,14 @@ export interface Section {
 }
 
 export interface Lecture {
+  /** 기초 단계처럼 날짜가 없는 선행 학습 탭 */
+  kind?: 'foundation';
   id: string;
   number: number;
-  /** ISO 날짜 (YYYY-MM-DD) */
+  /** ISO 날짜 (YYYY-MM-DD). 날짜가 없으면 빈 문자열 */
   date: string;
+  /** 날짜 대신 보여줄 시기 표기, 예: "1주차 · Sept 7–11" */
+  when?: string;
   title: string;
   topics: TopicTag[];
   sections: Section[];

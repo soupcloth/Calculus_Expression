@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { course } from './data/course';
+import { courses } from './data';
 import type { VizLaunch } from './types/visualization';
 import { Sidebar } from './components/layout/Sidebar';
 import { ContentArea } from './components/layout/ContentArea';
@@ -10,15 +10,25 @@ import { VizOverlay } from './components/layout/VizOverlay';
  *  ┌──────────┬───────────────────────────┐
  *  │ Sidebar  │ ContentArea (마크다운)      │   + VizOverlay (본문 위에 뜨는 창 / 슬라이드 패널)
  *  └──────────┴───────────────────────────┘
+ * Sidebar 위쪽에서 과목(MATH 1X03 / MATH 1B03)을 고르면 강의 목록이 바뀐다.
  */
 export default function App() {
-  const [lectureId, setLectureId] = useState(course.lectures[0].id);
+  const [courseId, setCourseId] = useState(courses[0].id);
+  const [lectureId, setLectureId] = useState(courses[0].lectures[0].id);
   const [activeViz, setActiveViz] = useState<VizLaunch | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const course = courses.find((c) => c.id === courseId) ?? courses[0];
   const lecture = course.lectures.find((l) => l.id === lectureId) ?? course.lectures[0];
   const vizInfo = activeViz ? (course.visualizations[activeViz.vizId] ?? null) : null;
 
+  const selectCourse = useCallback((id: string) => {
+    const next = courses.find((c) => c.id === id);
+    if (!next) return;
+    setCourseId(next.id);
+    setLectureId(next.lectures[0].id);
+    setActiveViz(null); // 다른 과목의 시각화가 남아 있지 않도록
+  }, []);
   const selectLecture = useCallback((id: string) => {
     setLectureId(id);
     setSidebarOpen(false);
@@ -28,7 +38,9 @@ export default function App() {
   return (
     <div className="flex h-screen bg-slate-50 text-slate-800">
       <Sidebar
+        courses={courses}
         course={course}
+        onCourseChange={selectCourse}
         selectedId={lecture.id}
         onSelect={selectLecture}
         open={sidebarOpen}

@@ -3,9 +3,11 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import rehypeRaw from 'rehype-raw';
 import type { VisualizationInfo, VizLaunch } from '../../types/visualization';
 import { parseVizHref, vizAwareUrlTransform } from '../../lib/vizLink';
 import { VizButton } from './VizButton';
+import { Blockquote } from './Callout';
 
 interface LectureMarkdownProps {
   markdown: string;
@@ -20,6 +22,7 @@ interface LectureMarkdownProps {
 export function LectureMarkdown({ markdown, visualizations, onOpenViz }: LectureMarkdownProps) {
   const components = useMemo<Components>(
     () => ({
+      blockquote: Blockquote,
       a({ href, children, node: _node, ...rest }) {
         const launch = parseVizHref(href);
         if (launch) {
@@ -40,10 +43,10 @@ export function LectureMarkdown({ markdown, visualizations, onOpenViz }: Lecture
   );
 
   return (
-    <div className="prose prose-slate max-w-none prose-headings:font-semibold prose-h3:text-lg prose-blockquote:border-indigo-300 prose-blockquote:bg-indigo-50/50 prose-blockquote:py-1 prose-blockquote:not-italic prose-table:text-sm">
+    <div className="prose prose-slate max-w-none prose-headings:font-semibold prose-h3:text-lg prose-blockquote:not-italic prose-table:text-sm">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex]}
+        rehypePlugins={[rehypeRaw, rehypeKatex]}
         urlTransform={vizAwareUrlTransform}
         components={components}
       >
