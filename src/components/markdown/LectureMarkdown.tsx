@@ -8,6 +8,10 @@ import type { VisualizationInfo, VizLaunch } from '../../types/visualization';
 import { parseVizHref, vizAwareUrlTransform } from '../../lib/vizLink';
 import { VizButton } from './VizButton';
 import { Blockquote } from './Callout';
+import { PythonRunner } from '../common/PythonRunner';
+
+type HastNode = { type: string; tagName?: string; value?: string; properties?: { className?: unknown }; children?: HastNode[] };
+const hastText = (n: HastNode): string => (n.type === 'text' ? (n.value ?? '') : (n.children ?? []).map(hastText).join(''));
 
 interface LectureMarkdownProps {
   markdown: string;
@@ -23,6 +27,15 @@ export function LectureMarkdown({ markdown, visualizations, onOpenViz }: Lecture
   const components = useMemo<Components>(
     () => ({
       blockquote: Blockquote,
+      // ```python 코드 블록은 그 자리에서 수정·실행 가능한 코드 칸으로 바꾼다
+      pre({ node, children, ...rest }) {
+        const code = (node as HastNode | undefined)?.children?.[0];
+        const cls = Array.isArray(code?.properties?.className) ? (code!.properties!.className as string[]) : [];
+        if (code?.tagName === 'code' && cls.includes('language-python')) {
+          return <PythonRunner initialCode={hastText(code).replace(/\n$/, '')} />;
+        }
+        return <pre {...rest}>{children}</pre>;
+      },
       a({ href, children, node: _node, ...rest }) {
         const launch = parseVizHref(href);
         if (launch) {

@@ -38,6 +38,8 @@ export interface Course {
   instructor: string;
   term: string;
   lectures: Lecture[];
+  /** true 면 각 강의 끝에 파이썬 연습장을 붙인다 */
+  practice?: boolean;
   /** vizId → 시각화 메타데이터 (여러 강의에서 같은 시각화를 재사용할 수 있음) */
   visualizations: Record<string, VisualizationInfo>;
 }

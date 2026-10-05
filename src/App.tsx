@@ -51,6 +51,7 @@ export default function App() {
         visualizations={course.visualizations}
         onOpenViz={setActiveViz}
         onOpenSidebar={() => setSidebarOpen(true)}
+        practiceKey={course.practice ? `${course.id}/${lecture.id}` : undefined}
       />
       <VizOverlay launch={activeViz} info={vizInfo} onClose={closeViz} />
     </div>

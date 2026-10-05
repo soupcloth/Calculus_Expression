@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Lecture } from '../../types/course';
 import type { VisualizationInfo, VizLaunch } from '../../types/visualization';
 import { lectureBadge } from '../../lib/format';
+import { PythonRunner } from '../common/PythonRunner';
 import { LectureMarkdown } from '../markdown/LectureMarkdown';
 
 interface ContentAreaProps {
@@ -9,9 +10,11 @@ interface ContentAreaProps {
   visualizations: Record<string, VisualizationInfo>;
   onOpenViz: (launch: VizLaunch) => void;
   onOpenSidebar: () => void;
+  /** 주어지면 강의 끝에 파이썬 연습장을 붙인다 (값은 저장용 키) */
+  practiceKey?: string;
 }
 
-export function ContentArea({ lecture, visualizations, onOpenViz, onOpenSidebar }: ContentAreaProps) {
+export function ContentArea({ lecture, visualizations, onOpenViz, onOpenSidebar, practiceKey }: ContentAreaProps) {
   const scrollRef = useRef<HTMLElement>(null);
 
   // 강의가 바뀌면 맨 위부터 읽기 시작
@@ -35,6 +38,11 @@ export function ContentArea({ lecture, visualizations, onOpenViz, onOpenSidebar 
 
       <article className="mx-auto max-w-3xl px-5 py-10 sm:px-8">
         <header className="mb-2">
+          {practiceKey && (
+            <a href="#practice" onClick={(e) => { e.preventDefault(); document.getElementById('practice')?.scrollIntoView({ behavior: 'smooth' }); }} className="float-right rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100">
+              🐍 연습장으로
+            </a>
+          )}
           <p className="text-sm text-slate-500">
             {lectureBadge(lecture).label}
             {lectureBadge(lecture).date && (
@@ -60,6 +68,22 @@ export function ContentArea({ lecture, visualizations, onOpenViz, onOpenSidebar 
             <LectureMarkdown markdown={section.markdown} visualizations={visualizations} onOpenViz={onOpenViz} />
           </section>
         ))}
+
+        {practiceKey && (
+          <section id="practice" className="mt-8 scroll-mt-6 border-t border-slate-200 pt-8">
+            <h2 className="mb-1 text-xl font-semibold text-slate-900">🐍 직접 연습해 보기</h2>
+            <p className="mb-3 text-sm text-slate-500">
+              이 강의 내용을 자유롭게 써 보는 칸입니다. 쓴 코드는 이 브라우저에 저장돼요. (Ctrl/⌘ + Enter 로 실행)
+            </p>
+            <PythonRunner
+              key={practiceKey}
+              storageKey={practiceKey}
+              initialCode={'# 여기에 코드를 써 보세요\n'}
+              label="연습장"
+              minRows={10}
+            />
+          </section>
+        )}
       </article>
     </main>
   );

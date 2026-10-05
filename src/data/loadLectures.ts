@@ -74,7 +74,14 @@ function splitSections(body: string, lectureId: string): Section[] {
       markdown: current.lines.join('\n').trim(),
     });
   };
+  let inFence = false;
   for (const line of body.split('\n')) {
+    if (/^```/.test(line)) inFence = !inFence;
+    if (inFence || /^```/.test(line)) {
+      if (current) current.lines.push(line);
+      else intro.push(line);
+      continue;
+    }
     if (/^# /.test(line)) continue; // 강의 제목은 ContentArea 헤더가 대신 보여준다
     const h = line.match(/^## (.+)$/);
     if (h) {
