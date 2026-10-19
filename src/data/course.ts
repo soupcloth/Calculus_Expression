@@ -48,6 +48,38 @@ const lectureMetas: LectureMeta[] = [
       { code: '3.1', title: 'Maximum and Minimum Values' },
     ],
   },
+  { number: 10, title: '쌍곡함수 (읽기 과제)', topics: [{ code: '3.2', title: 'Hyperbolic Functions' }] },
+  { number: 11, title: '롤의 정리', topics: [{ code: '3.3', title: "Rolle's Theorem" }] },
+  {
+    number: 12,
+    title: '평균값 정리 · 증감표 · 오목성',
+    topics: [
+      { code: '3.3', title: 'Mean Value Theorem' },
+      { code: '3.4', title: 'The First Derivative Test' },
+      { code: '3.5', title: 'Concavity and the Second Derivative Test' },
+    ],
+  },
+  { number: 13, title: '부정형과 로피탈의 정리', topics: [{ code: '3.6', title: "Indeterminate Forms and L'Hospital's Rule" }] },
+  { number: 14, title: '곡선 그리기', topics: [{ code: '3.7', title: 'Curve Sketching' }] },
+  {
+    number: 15,
+    when: '추가 읽기 절',
+    title: '뉴턴의 방법과 최적화 문제',
+    topics: [
+      { code: '3.8', title: "Newton's Method" },
+      { code: '3.9', title: 'Optimization Problems' },
+    ],
+  },
+  {
+    number: 16,
+    when: '시험 대비',
+    title: '연습문제 모음 (Sample Problems)',
+    topics: [
+      { code: 'Ch.1', title: 'Limits' },
+      { code: 'Ch.2', title: 'Differentiation' },
+      { code: 'Ch.3', title: 'Applications' },
+    ],
+  },
 ];
 
 /** `match` 가 들어 있는 줄의 끝에 [시각화 실행] 버튼이 붙는다 */
