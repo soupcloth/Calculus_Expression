@@ -6,6 +6,8 @@
  * 서버/CMS/JSON 파일로 옮겨도 타입이 그대로 유지된다.
  */
 
+import type { Calc3Id, LHospitalId } from '../lib/calculus3';
+
 /** lib/functions.ts 의 함수 라이브러리 키 */
 export type FunctionId =
   | 'two-x'
@@ -65,7 +67,14 @@ export type VizType =
   | 'solution-set-2d'
   | 'linear-transformation'
   | 'network-flow'
-  | 'matrix-vector';
+  | 'matrix-vector'
+  | 'hyperbolic'
+  | 'mean-value'
+  | 'derivative-test'
+  | 'lhospital'
+  | 'curve-sketch'
+  | 'newton'
+  | 'optimization';
 
 interface VizBase<T extends VizType, P> {
   vizId: string;
@@ -384,6 +393,110 @@ export interface MatrixVectorParams {
   xRange: RangeParam;
 }
 
+// ── 3.2 쌍곡함수 ───────────────────────────────────────────────
+export interface HyperbolicParams {
+  /** 매개변수 t (점 (cosh t, sinh t)) */
+  t: RangeParam;
+}
+
+// ── 3.3 롤의 정리 · 평균값 정리 ─────────────────────────────────
+export interface MeanValueExample {
+  id: string;
+  label: string;
+  fn: Calc3Id;
+  a: RangeParam;
+  b: RangeParam;
+  /** f(a) = f(b) 가 되는 [a, b] (롤의 정리 상황 버튼) */
+  rolle: Interval;
+  viewport: Viewport;
+  note: string;
+}
+
+export interface MeanValueParams {
+  examples: MeanValueExample[];
+  initialExampleId: string;
+}
+
+// ── 3.4 / 3.5 증감표 · 오목성 ───────────────────────────────────
+export interface DerivativeTestExample {
+  id: string;
+  label: string;
+  fn: Calc3Id;
+  x: RangeParam;
+  /** f′(x) = 0 인 점들 (이동 버튼) */
+  critical: number[];
+  viewport: Viewport;
+  dfY: Interval;
+  ddfY: Interval;
+  note: string;
+}
+
+export interface DerivativeTestParams {
+  examples: DerivativeTestExample[];
+  initialExampleId: string;
+}
+
+// ── 3.6 로피탈의 정리 ───────────────────────────────────────────
+export interface LHospitalExample {
+  id: string;
+  label: string;
+  pair: LHospitalId;
+  a: number;
+  /** a 의 LaTeX 표기, 예: \pi/4 */
+  aLatex: string;
+  /** f(x), g(x), 극한값 (LaTeX) */
+  fLatex: string;
+  gLatex: string;
+  limitLatex: string;
+  /** 극한의 참값 (비교용) */
+  limit: number;
+  /** a 에서 오른쪽으로 떨어진 거리 h 의 로그 범위 (10^min … 10^max) */
+  h: RangeParam;
+  note: string;
+}
+
+export interface LHospitalParams {
+  examples: LHospitalExample[];
+  initialExampleId: string;
+}
+
+// ── 3.7 곡선 그리기 ─────────────────────────────────────────────
+export interface CurveSketchParams {
+  viewport: Viewport;
+}
+
+// ── 3.8 뉴턴의 방법 ─────────────────────────────────────────────
+export interface NewtonExample {
+  id: string;
+  label: string;
+  fn: Calc3Id;
+  x0: RangeParam;
+  viewport: Viewport;
+  maxSteps: number;
+  note: string;
+}
+
+export interface NewtonParams {
+  examples: NewtonExample[];
+  initialExampleId: string;
+}
+
+// ── 3.9 최적화 ──────────────────────────────────────────────────
+export type OptimizationKind = 'farmer' | 'closest' | 'rectangle';
+
+export interface OptimizationExample {
+  id: string;
+  kind: OptimizationKind;
+  label: string;
+  x: RangeParam;
+  note: string;
+}
+
+export interface OptimizationParams {
+  examples: OptimizationExample[];
+  initialExampleId: string;
+}
+
 export type VisualizationInfo =
   | VizBase<'epsilon-delta', EpsilonDeltaParams>
   | VizBase<'squeeze', SqueezeParams>
@@ -404,7 +517,14 @@ export type VisualizationInfo =
   | VizBase<'solution-set-2d', SolutionSet2DParams>
   | VizBase<'linear-transformation', LinearTransformationParams>
   | VizBase<'network-flow', NetworkFlowParams>
-  | VizBase<'matrix-vector', MatrixVectorParams>;
+  | VizBase<'matrix-vector', MatrixVectorParams>
+  | VizBase<'hyperbolic', HyperbolicParams>
+  | VizBase<'mean-value', MeanValueParams>
+  | VizBase<'derivative-test', DerivativeTestParams>
+  | VizBase<'lhospital', LHospitalParams>
+  | VizBase<'curve-sketch', CurveSketchParams>
+  | VizBase<'newton', NewtonParams>
+  | VizBase<'optimization', OptimizationParams>;
 
 export type VizOf<T extends VizType> = Extract<VisualizationInfo, { vizType: T }>;
 

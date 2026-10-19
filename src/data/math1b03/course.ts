@@ -28,6 +28,10 @@ const lectureMetas: LectureMeta[] = [
       { code: '1.10', title: 'Linear Models' },
     ],
   },
+  { number: 10, file: f(10), when: '2장 · Matrix Algebra', title: '행렬 연산', topics: [{ code: '2.1', title: 'Matrix Operations' }] },
+  { number: 11, file: f(11), when: '2장 · Matrix Algebra', title: '역행렬', topics: [{ code: '2.2', title: 'The Inverse of a Matrix' }] },
+  { number: 12, file: f(12), when: '2장 · Matrix Algebra', title: '가역행렬 정리', topics: [{ code: '2.3', title: 'Characterizations of Invertible Matrices' }] },
+  { number: 13, file: f(13), when: '2장 · Matrix Algebra', title: '분할 행렬', topics: [{ code: '2.4', title: 'Partitioned Matrices' }] },
 ];
 
 /** `match` 가 들어 있는 줄의 끝에 [시각화 실행] 버튼이 붙는다 */

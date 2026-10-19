@@ -2,6 +2,7 @@ import type { Course } from '../types/course';
 import { loadLectures, type LectureMeta, type VizAnchor } from './loadLectures';
 import { visualizations } from './visualizations';
 import { visualizations5to9 } from './visualizations5to9';
+import { visualizations10to15 } from './visualizations10to15';
 
 /**
  * 강의 본문은 content/lectures/*.md (노트 원문) 에서 그대로 불러온다.
@@ -150,6 +151,38 @@ const vizAnchors: VizAnchor[] = [
   { lecture: 9, match: '**역은 거짓**', vizId: 'extreme-values', label: 'x³ 의 수평 접선', options: { example: 'x-cubed' } },
   { lecture: 9, match: '**미분 불가능한 극값**', vizId: 'extreme-values', label: '|x| 의 최솟값', options: { example: 'abs' } },
   { lecture: 9, match: '**닫힌구간에서 최댓값/최솟값 찾는 3단계 표준 절차**', vizId: 'extreme-values', label: '3단계 절차 따라가기', options: { example: 'cubic-3x' } },
+
+  // 3.2 쌍곡함수
+  { lecture: 10, match: '쌍곡선 위의 점은 $(\\cosh(x), \\sinh(x))$ 로 매개화됩니다', vizId: 'hyperbolic-functions', label: '쌍곡선 위의 점 움직이기' },
+  { lecture: 10, match: '$\\cosh(x)$ 의 그래프는', vizId: 'hyperbolic-functions', label: 'cosh 가 두 지수함수의 평균인 모습' },
+
+  // 3.3 롤 · MVT
+  { lecture: 11, match: '* 이 세 경우가 전부이고', vizId: 'mean-value-theorem', label: '롤의 정리 직접 확인하기', options: { example: 'sin', mode: 'rolle' } },
+  { lecture: 12, match: '* 기하학적으로: $c$ 에서의 접선이', vizId: 'mean-value-theorem', label: '할선과 평행한 접선 찾기' },
+
+  // 3.4 / 3.5 판정법
+  { lecture: 12, match: '* 따라서 $f$ 는 $(-\\infty, -1) \\cup (1, \\infty)$ 에서 **증가**', vizId: 'derivative-tests', label: 'f′ 부호로 증감 읽기' },
+  { lecture: 12, match: '* **2계 판정법으로 극값 재확인**', vizId: 'derivative-tests', label: 'f″ 와 변곡점 확인하기' },
+  { lecture: 12, match: "* $f(x) = x^4$: $f'(0)", vizId: 'derivative-tests', label: 'x⁴ 의 f″(0) = 0', options: { example: 'x4' } },
+  { lecture: 12, match: "* $f(x) = x^3$: $f'(0)", vizId: 'derivative-tests', label: 'x³ 의 f″(0) = 0', options: { example: 'x3' } },
+
+  // 3.6 로피탈
+  { lecture: 13, match: "* $f' = \\cos(x) + \\sin(x)$, $g' = \\sec^2(x)$.", vizId: 'lhospital-rule', label: '확대해서 f/g 와 f′/g′ 비교', options: { example: 'sin-cos-tan' } },
+  { lecture: 13, match: '3. $f = e^x - x - 1$', vizId: 'lhospital-rule', label: '두 번 적용해야 하는 이유', options: { example: 'exp-two-step' } },
+  { lecture: 13, match: '4. 로피탈: $f = \\ln(4x+1)', vizId: 'lhospital-rule', label: 'ln y 의 극한 확인', options: { example: 'log-tan' } },
+
+  // 3.7 곡선 그리기
+  { lecture: 14, match: '### [예제 3.7.4]', vizId: 'curve-sketch-rational', label: '8단계 따라 그리기' },
+  { lecture: 14, match: 'Figure 3.12', vizId: 'curve-sketch-rational', label: '단계별로 쌓아 보기' },
+
+  // 3.8 · 3.9
+  { lecture: 15, match: '* 같은 계산을 $x_1$ 에서 반복하면', vizId: 'newton-method', label: '뉴턴의 방법 한 단계씩 보기' },
+  { lecture: 15, match: '* 뉴턴의 방법이 원하는 정확도에', vizId: 'newton-method', label: '시작점에 따른 반복 횟수', options: { example: 'cubic' } },
+  { lecture: 15, match: "* 하지만 $h'(x) = 3x^2 - 3 = 3(x-1)(x+1)$", vizId: 'newton-method', label: 'x₀ = −1 로 실패 확인', options: { example: 'bad' } },
+  { lecture: 15, match: '* 유일한 근은 $x = 0$', vizId: 'newton-method', label: '∛x 에서 멀어지는 모습', options: { example: 'cbrt' } },
+  { lecture: 15, match: '* **설정 (Figure 3.14)**', vizId: 'optimization-problems', label: 'x 를 움직여 넓이 확인', options: { example: 'farmer' } },
+  { lecture: 15, match: '* 곡선 위의 점은 $(x, \\sqrt{x})$', vizId: 'optimization-problems', label: '가장 가까운 점 찾기', options: { example: 'closest' } },
+  { lecture: 15, match: '* 반지름 $r$ 인 원에 내접하는 직사각형의', vizId: 'optimization-problems', label: '직사각형 모양 바꿔 보기', options: { example: 'rectangle' } },
 ];
 
 export const course: Course = {
@@ -158,6 +191,6 @@ export const course: Course = {
   title: 'Calculus for Math and Stats I',
   instructor: 'Carlos Miguel Cordoba Caycedo',
   term: '2026 Fall',
-  visualizations: { ...visualizations, ...visualizations5to9 },
+  visualizations: { ...visualizations, ...visualizations5to9, ...visualizations10to15 },
   lectures: loadLectures(lectureMetas, vizAnchors),
 };
