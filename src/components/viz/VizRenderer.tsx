@@ -26,6 +26,7 @@ import { LHospitalViz } from './LHospitalViz';
 import { CurveSketchViz } from './CurveSketchViz';
 import { NewtonViz } from './NewtonViz';
 import { OptimizationViz } from './OptimizationViz';
+import { RiemannViz } from './RiemannViz';
 
 /** vizType → 컴포넌트 매핑. 새 시각화는 타입에 추가하고 여기에 case 를 더하면 된다. */
 export function VizRenderer({ info, options }: { info: VisualizationInfo; options: Record<string, string> }) {
@@ -84,6 +85,8 @@ export function VizRenderer({ info, options }: { info: VisualizationInfo; option
       return <NewtonViz info={info} options={options} />;
     case 'optimization':
       return <OptimizationViz info={info} options={options} />;
+    case 'riemann':
+      return <RiemannViz info={info} options={options} />;
     default: {
       const unhandled: never = info; // 새 vizType 을 추가하고 case 를 빠뜨리면 여기서 타입 에러
       throw new Error(`Unknown vizType: ${JSON.stringify(unhandled)}`);

@@ -6,12 +6,14 @@ import { Arrow } from './Arrow';
 import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { Legend, StatusBanner } from '../common/Legend';
+import { useI18n } from '../../i18n';
 
 /**
  * 방정식 하나 a₁x + a₂y = c 의 해집합(직선)은 동차 방정식 a₁x + a₂y = 0 의 해집합(원점을 지나는 직선)을
  * 특수해 p 만큼 평행이동한 것이다:  x = p + t·v_h .  자유변수가 1개라 해집합은 직선.
  */
 export function SolutionSet2DViz({ info }: VizProps<'solution-set-2d'>) {
+  const { tr } = useI18n();
   const { viewport } = info.params;
   const [a1, setA1] = useState(info.params.a1);
   const [a2, setA2] = useState(info.params.a2);
@@ -36,7 +38,7 @@ export function SolutionSet2DViz({ info }: VizProps<'solution-set-2d'>) {
         <Tex>{`${fmt(a1, 2)}x_1 ${a2 < 0 ? '-' : '+'} ${fmt(Math.abs(a2), 2)}x_2 = ${fmt(c, 2)}`}</Tex>
       </p>
 
-      <Plot viewport={viewport} width={520} height={388} ariaLabel="동차와 비동차 해집합">
+      <Plot viewport={viewport} width={520} height={388} ariaLabel={tr('동차와 비동차 해집합')}>
         {({ x, y }) => {
           const P = (u: Vec2) => ({ x: x(u[0]), y: y(u[1]) });
           const O = P([0, 0]), pp = P(p), qq = P(q), hh = P(h);
@@ -57,9 +59,9 @@ export function SolutionSet2DViz({ info }: VizProps<'solution-set-2d'>) {
 
       <Legend
         items={[
-          { label: <>동차해 <Tex>{String.raw`A\mathbf{x}=\mathbf{0}`}</Tex></>, swatch: 'bg-slate-400' },
-          { label: <>비동차해 <Tex>{String.raw`A\mathbf{x}=\mathbf{b}`}</Tex></>, swatch: 'bg-indigo-500' },
-          { label: '특수해 p', swatch: 'bg-emerald-600' },
+          { label: <>{tr('동차해')} <Tex>{String.raw`A\mathbf{x}=\mathbf{0}`}</Tex></>, swatch: 'bg-slate-400' },
+          { label: <>{tr('비동차해')} <Tex>{String.raw`A\mathbf{x}=\mathbf{b}`}</Tex></>, swatch: 'bg-indigo-500' },
+          { label: tr('특수해 p'), swatch: 'bg-emerald-600' },
         ]}
       />
 
@@ -67,12 +69,12 @@ export function SolutionSet2DViz({ info }: VizProps<'solution-set-2d'>) {
         <Slider label={<Tex>a_1</Tex>} value={a1} onChange={setA1} min={-4} max={4} step={0.5} />
         <Slider label={<Tex>a_2</Tex>} value={a2} onChange={setA2} min={-4} max={4} step={0.5} />
         <Slider label={<Tex>c</Tex>} value={c} onChange={setC} min={-6} max={6} step={0.5} />
-        <Slider label={<>매개변수 <Tex>t</Tex></>} value={t} onChange={setT} min={-3} max={3} step={0.05} accentClass="accent-rose-500" />
+        <Slider label={<>{tr('매개변수')} <Tex>t</Tex></>} value={t} onChange={setT} min={-3} max={3} step={0.05} accentClass="accent-rose-500" />
       </div>
 
       {degenerate ? (
         <StatusBanner ok={c === 0}>
-          {c === 0 ? '0 = 0 : 모든 (x₁, x₂) 가 해입니다 (자유변수 2개).' : `0 = ${fmt(c, 2)} ≠ 0 : 해가 없습니다.`}
+          {c === 0 ? tr('0 = 0 : 모든 (x₁, x₂) 가 해입니다 (자유변수 2개).') : tr('0 = {c} ≠ 0 : 해가 없습니다.', { c: fmt(c, 2) })}
         </StatusBanner>
       ) : (
         <div className="space-y-1 rounded-lg bg-slate-50 p-3 text-sm ring-1 ring-slate-200">
@@ -81,7 +83,7 @@ export function SolutionSet2DViz({ info }: VizProps<'solution-set-2d'>) {
             <Tex>{String.raw`A\mathbf{p} = `}</Tex> {fmt(rows(p), 3)} = c ✓ &nbsp;·&nbsp; <Tex>{String.raw`A(t\mathbf{v}_h) = `}</Tex> {fmt(rows(h), 3)} = 0 ✓ &nbsp;·&nbsp;{' '}
             <Tex>{String.raw`A(\mathbf{p} + t\mathbf{v}_h) = `}</Tex> {fmt(rows(q), 3)}
           </p>
-          <p className="text-slate-600">비동차 해집합 = 특수해 p + 동차 해집합. 빨간 점을 얻으려면 동차해(노란 점)를 p 에 더하면 됩니다.</p>
+          <p className="text-slate-600">{tr('비동차 해집합 = 특수해 p + 동차 해집합. 빨간 점을 얻으려면 동차해(노란 점)를 p 에 더하면 됩니다.')}</p>
         </div>
       )}
     </div>

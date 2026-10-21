@@ -6,6 +6,7 @@ import { fmt } from '../../lib/format';
 import { Plot } from './Plot';
 import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
+import { useI18n } from '../../i18n';
 
 const KIND_META: Record<DiscontinuityKind, { label: string; badge: string }> = {
   removable: { label: '제거 가능', badge: 'bg-emerald-100 text-emerald-800' },
@@ -15,6 +16,7 @@ const KIND_META: Record<DiscontinuityKind, { label: string; badge: string }> = {
 
 /** 불연속 유형을 탭으로 전환하며 비교. 접근 슬라이더로 좌·우에서 a 로 다가가는 점을 관찰한다. */
 export function DiscontinuityViz({ info, options }: VizProps<'discontinuity'>) {
+  const { tr } = useI18n();
   const { examples, initialExampleId } = info.params;
   const [activeId, setActiveId] = useState(() =>
     examples.some((e) => e.id === options.example) ? options.example : initialExampleId,
@@ -43,7 +45,7 @@ export function DiscontinuityViz({ info, options }: VizProps<'discontinuity'>) {
 
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="불연속 유형" className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label={tr('불연속 유형')} className="flex flex-wrap gap-2">
         {examples.map((e) => {
           const selected = e.id === ex.id;
           return (
@@ -58,7 +60,7 @@ export function DiscontinuityViz({ info, options }: VizProps<'discontinuity'>) {
               }`}
             >
               <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${KIND_META[e.kind].badge}`}>
-                {KIND_META[e.kind].label}
+                {tr(KIND_META[e.kind].label)}
               </span>
               {e.label}
             </button>
@@ -71,7 +73,7 @@ export function DiscontinuityViz({ info, options }: VizProps<'discontinuity'>) {
           <Tex>{ex.fnLatex}</Tex>
         </p>
 
-        <Plot viewport={ex.viewport} ariaLabel={`${KIND_META[ex.kind].label} 불연속 그래프`}>
+        <Plot viewport={ex.viewport} ariaLabel={`${tr(KIND_META[ex.kind].label)} ${tr('불연속 그래프')}`}>
           {({ x, y, inner, paths }) => (
             <>
               <line
@@ -100,7 +102,7 @@ export function DiscontinuityViz({ info, options }: VizProps<'discontinuity'>) {
         </Plot>
 
         <Slider
-          label={<>a 에 다가가기 (<Tex>{String.raw`h \to 0`}</Tex>)</>}
+          label={<>{tr('a 에 다가가기 (')}<Tex>{String.raw`h \to 0`}</Tex>)</>}
           value={k}
           onChange={setK}
           min={0}
@@ -121,19 +123,19 @@ export function DiscontinuityViz({ info, options }: VizProps<'discontinuity'>) {
         <table className="w-full text-sm">
           <tbody className="divide-y divide-slate-100">
             <tr>
-              <th className="py-1.5 text-left font-normal text-slate-500">좌극한</th>
+              <th className="py-1.5 text-left font-normal text-slate-500">{tr('좌극한')}</th>
               <td className="py-1.5">
                 <Tex>{String.raw`\lim_{x \to ${ex.a}^-} f(x) = ${ex.limits.left}`}</Tex>
               </td>
             </tr>
             <tr>
-              <th className="py-1.5 text-left font-normal text-slate-500">우극한</th>
+              <th className="py-1.5 text-left font-normal text-slate-500">{tr('우극한')}</th>
               <td className="py-1.5">
                 <Tex>{String.raw`\lim_{x \to ${ex.a}^+} f(x) = ${ex.limits.right}`}</Tex>
               </td>
             </tr>
             <tr>
-              <th className="py-1.5 text-left font-normal text-slate-500">함숫값</th>
+              <th className="py-1.5 text-left font-normal text-slate-500">{tr('함숫값')}</th>
               <td className="py-1.5">
                 <Tex>{ex.limits.value}</Tex>
               </td>

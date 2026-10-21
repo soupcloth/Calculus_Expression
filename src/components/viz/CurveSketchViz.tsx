@@ -3,6 +3,7 @@ import type { VizProps } from '../../types/visualization';
 import { sampleSegments, splitByPredicate } from '../../lib/sampling';
 import { Plot } from './Plot';
 import { Tex } from '../common/Tex';
+import { useI18n } from '../../i18n';
 
 const f = (x: number) => (2 * x * x) / (x * x - 1);
 const df = (x: number) => (-4 * x) / (x * x - 1) ** 2;
@@ -26,6 +27,7 @@ const STEPS: Step[] = [
 
 /** y = 2x²/(x²−1) 를 8단계 체크리스트대로 한 겹씩 쌓아 그린다 */
 export function CurveSketchViz({ info }: VizProps<'curve-sketch'>) {
+  const { tr } = useI18n();
   const { viewport } = info.params;
   const [step, setStep] = useState(1);
 
@@ -38,7 +40,7 @@ export function CurveSketchViz({ info }: VizProps<'curve-sketch'>) {
 
   return (
     <div className="space-y-4">
-      <ol className="flex flex-wrap gap-1.5" aria-label="단계">
+      <ol className="flex flex-wrap gap-1.5" aria-label={tr('단계')}>
         {STEPS.map((st, i) => (
           <li key={st.title}>
             <button
@@ -59,7 +61,7 @@ export function CurveSketchViz({ info }: VizProps<'curve-sketch'>) {
         <Tex>{String.raw`y = \frac{2x^2}{x^2 - 1}`}</Tex>
       </p>
 
-      <Plot viewport={viewport} height={340} ariaLabel="곡선 그리기 단계별 그래프">
+      <Plot viewport={viewport} height={340} ariaLabel={tr('곡선 그리기 단계별 그래프')}>
         {({ x, y, path, paths }) => (
           <>
             {show(4) && (
@@ -98,16 +100,16 @@ export function CurveSketchViz({ info }: VizProps<'curve-sketch'>) {
       </Plot>
 
       <div className="rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
-        <p className="text-sm font-semibold text-slate-900">{s.title}</p>
-        <p className="mt-1 text-sm text-slate-700">{s.body}</p>
+        <p className="text-sm font-semibold text-slate-900">{tr(s.title)}</p>
+        <p className="mt-1 text-sm text-slate-700">{tr(s.body)}</p>
       </div>
 
       <div className="flex gap-2">
         <button type="button" disabled={step === 1} onClick={() => setStep(step - 1)} className="rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-40">
-          ← 이전 단계
+          {tr('← 이전 단계')}
         </button>
         <button type="button" disabled={step === STEPS.length} onClick={() => setStep(step + 1)} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-40">
-          다음 단계 →
+          {tr('다음 단계 →')}
         </button>
       </div>
     </div>

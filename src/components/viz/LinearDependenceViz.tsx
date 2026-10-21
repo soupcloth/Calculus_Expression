@@ -7,6 +7,7 @@ import { Arrow } from './Arrow';
 import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { StatusBanner } from '../common/Legend';
+import { useI18n } from '../../i18n';
 
 const COLORS = ['text-indigo-600', 'text-rose-600', 'text-emerald-600'];
 const TAGS = ['v₁', 'v₂', 'v₃'];
@@ -27,6 +28,7 @@ function dependenceRelation(v: Vec2[]): [number, number, number] {
  * 종속이면 계수를 맞춰 "머리-꼬리" 로 이어 붙인 화살표가 원점으로 되돌아온다.
  */
 export function LinearDependenceViz({ info }: VizProps<'linear-dependence'>) {
+  const { tr } = useI18n();
   const { viewport } = info.params;
   const [vs, setVs] = useState<Vec2[]>(info.params.vectors);
   const [count, setCount] = useState<2 | 3>(2);
@@ -71,27 +73,27 @@ export function LinearDependenceViz({ info }: VizProps<'linear-dependence'>) {
       <div className="flex flex-wrap items-center gap-2">
         {([2, 3] as const).map((n) => (
           <button key={n} type="button" onClick={() => setCount(n)} className={`rounded-lg px-3 py-1.5 text-sm ring-1 ${count === n ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white ring-slate-200 hover:bg-slate-50'}`}>
-            벡터 {n}개
+            {tr('벡터')} {n}{tr('개')}
           </button>
         ))}
         {count === 2 && (
           <>
             <button type="button" onClick={() => setVs((p) => [[1, 0], [1, 2], p[2]])} className="rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-200 hover:bg-slate-50">
-              슬라이드 예: (1,0), (1,2) — 독립
+              {tr('슬라이드 예: (1,0), (1,2) — 독립')}
             </button>
             <button type="button" onClick={() => setVs((p) => [[1, 2], [1.5, 3], p[2]])} className="rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-200 hover:bg-slate-50">
-              (1,2)와 평행한 벡터 — 종속 ((1,2), (3,6) 같은 경우)
+              {tr('(1,2)와 평행한 벡터 — 종속 ((1,2), (3,6) 같은 경우)')}
             </button>
           </>
         )}
         {count === 3 && (
           <button type="button" onClick={() => setVs([[1, 0], [1, 2], [3, 4]])} className="rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-200 hover:bg-slate-50">
-            슬라이드 예: (1,0), (1,2), (3,4)
+            {tr('슬라이드 예: (1,0), (1,2), (3,4)')}
           </button>
         )}
       </div>
 
-      <Plot viewport={viewport} width={520} height={388} ariaLabel="일차독립 · 일차종속">
+      <Plot viewport={viewport} width={520} height={388} ariaLabel={tr('일차독립 · 일차종속')}>
         {({ x, y }) => (
           <>
             {pts.slice(0, -1).map((p, i) => {
@@ -110,7 +112,7 @@ export function LinearDependenceViz({ info }: VizProps<'linear-dependence'>) {
         )}
       </Plot>
 
-      <p className="text-xs text-slate-500">점선 = 원래 벡터, 굵은 화살표 = 계수를 곱해 머리-꼬리로 이어 붙인 c₁v₁, c₂v₂, …. 마지막 점이 원점이면 그 계수가 일차종속의 증거입니다.</p>
+      <p className="text-xs text-slate-500">{tr('점선 = 원래 벡터, 굵은 화살표 = 계수를 곱해 머리-꼬리로 이어 붙인 c₁v₁, c₂v₂, …. 마지막 점이 원점이면 그 계수가 일차종속의 증거입니다.')}</p>
 
       <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
         {used.flatMap((_, i) => [slider(i, 0), slider(i, 1)])}
@@ -139,11 +141,11 @@ export function LinearDependenceViz({ info }: VizProps<'linear-dependence'>) {
 
       <StatusBanner ok={!dependent}>
         {count === 3 ? (
-          <>ℝ² 에서 벡터 3개는 항상 <b>일차종속</b>입니다 (벡터의 개수 3 &gt; 차원 2). 위의 계수로 이어 붙이면 원점으로 돌아옵니다.</>
+          <>{tr('ℝ² 에서 벡터 3개는 항상')} <b>{tr('일차종속')}</b>{tr('입니다 (벡터의 개수 3 > 차원 2). 위의 계수로 이어 붙이면 원점으로 돌아옵니다.')}</>
         ) : dependent ? (
-          <>v₁, v₂ 가 평행합니다 → <b>일차종속</b>. 자명하지 않은 계수 {'('}c₁, c₂{')'} ≠ (0, 0) 로 c₁v₁ + c₂v₂ = 0 을 만들 수 있습니다.</>
+          <>{tr('v₁, v₂ 가 평행합니다 →')} <b>{tr('일차종속')}</b>{tr('. 자명하지 않은 계수')} {'('}c₁, c₂{')'} {tr('≠ (0, 0) 로 c₁v₁ + c₂v₂ = 0 을 만들 수 있습니다.')}</>
         ) : (
-          <>v₁, v₂ 가 평행하지 않습니다 → <b>일차독립</b>. c₁v₁ + c₂v₂ = 0 을 만족하는 것은 c₁ = c₂ = 0 뿐이라, 위 슬라이더를 어떻게 움직여도 끝점이 원점(자명해 제외)에 돌아오지 못합니다.</>
+          <>{tr('v₁, v₂ 가 평행하지 않습니다 →')} <b>{tr('일차독립')}</b>{tr('. c₁v₁ + c₂v₂ = 0 을 만족하는 것은 c₁ = c₂ = 0 뿐이라, 위 슬라이더를 어떻게 움직여도 끝점이 원점(자명해 제외)에 돌아오지 못합니다.')}</>
         )}
       </StatusBanner>
     </div>

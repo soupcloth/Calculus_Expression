@@ -8,6 +8,7 @@ import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { Legend, StatusBanner } from '../common/Legend';
 import { ExampleTabs, initialTab } from '../common/ExampleTabs';
+import { useI18n } from '../../i18n';
 
 /** 표시 범위 안에서, 모든 x > N (또는 x < −N) 이 오차 안에 들어오는 가장 작은 N */
 function minimalN(f: (x: number) => number, L: number, eps: number, ex: LimitInfinityExample): number {
@@ -26,18 +27,20 @@ function minimalN(f: (x: number) => number, L: number, eps: number, ex: LimitInf
  * 꼬리 영역의 곡선이 전부 ε 띠 안에 있으면 초록, 벗어나면 빨강.
  */
 export function LimitInfinityViz({ info, options }: VizProps<'limit-at-infinity'>) {
+  const { tr } = useI18n();
   const { examples, initialExampleId } = info.params;
   const [activeId, setActiveId] = useState(() => initialTab(examples, options.example, initialExampleId));
   const ex = examples.find((e) => e.id === activeId) ?? examples[0];
   return (
     <div className="space-y-4">
-      <ExampleTabs items={examples} activeId={ex.id} onChange={setActiveId} ariaLabel="무한대 극한 예제" />
+      <ExampleTabs items={examples} activeId={ex.id} onChange={setActiveId} ariaLabel={tr('무한대 극한 예제')} />
       <LimitPanel key={ex.id} ex={ex} />
     </div>
   );
 }
 
 function LimitPanel({ ex }: { ex: LimitInfinityExample }) {
+  const { tr } = useI18n();
   const { f } = FUNCTIONS[ex.fn];
   const { viewport, side } = ex;
   const [eps, setEps] = useState(ex.epsilon.initial);
@@ -68,7 +71,7 @@ function LimitPanel({ ex }: { ex: LimitInfinityExample }) {
         <Tex>{ex.limitLatex}</Tex>
       </p>
 
-      <Plot viewport={viewport} ariaLabel={`${ex.label} 그래프`}>
+      <Plot viewport={viewport} ariaLabel={`${ex.label} ${tr('그래프')}`}>
         {({ x, y, inner, paths }) => (
           <>
             {L !== null && (
@@ -117,10 +120,10 @@ function LimitPanel({ ex }: { ex: LimitInfinityExample }) {
       {L !== null && (
         <Legend
           items={[
-            { label: 'ε 허용 띠', swatch: 'bg-amber-300/60' },
-            { label: 'N 바깥 영역', swatch: 'bg-sky-300/60' },
-            { label: 'ε 안에 들어온 f(x)', swatch: 'bg-emerald-500' },
-            { label: 'ε 를 벗어난 f(x)', swatch: 'bg-rose-500' },
+            { label: tr('ε 허용 띠'), swatch: 'bg-amber-300/60' },
+            { label: tr('N 바깥 영역'), swatch: 'bg-sky-300/60' },
+            { label: tr('ε 안에 들어온 f(x)'), swatch: 'bg-emerald-500' },
+            { label: tr('ε 를 벗어난 f(x)'), swatch: 'bg-rose-500' },
           ]}
         />
       )}
@@ -129,7 +132,7 @@ function LimitPanel({ ex }: { ex: LimitInfinityExample }) {
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <Slider
-              label={<>허용 오차 <Tex>{'\\varepsilon'}</Tex></>}
+              label={<>{tr('허용 오차')} <Tex>{'\\varepsilon'}</Tex></>}
               value={eps}
               onChange={setEps}
               min={ex.epsilon.min}
@@ -138,7 +141,7 @@ function LimitPanel({ ex }: { ex: LimitInfinityExample }) {
               accentClass="accent-amber-500"
             />
             <Slider
-              label={<>기준선 <Tex>N</Tex></>}
+              label={<>{tr('기준선')} <Tex>N</Tex></>}
               value={n}
               onChange={setN}
               min={ex.N.min}
@@ -150,7 +153,7 @@ function LimitPanel({ ex }: { ex: LimitInfinityExample }) {
           </div>
           {ex.L === 'free' && (
             <Slider
-              label={<>후보 극한값 <Tex>L</Tex></>}
+              label={<>{tr('후보 극한값')} <Tex>L</Tex></>}
               value={freeL}
               onChange={setFreeL}
               min={-1.5}
@@ -162,26 +165,26 @@ function LimitPanel({ ex }: { ex: LimitInfinityExample }) {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600">
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={autoN} onChange={(e) => setAutoN(e.target.checked)} className="accent-sky-600" />
-              가능한 가장 작은 N 자동 선택
+              {tr('가능한 가장 작은 N 자동 선택')}
             </label>
             <span className="font-mono">min N ≈ {fmt(bestN ?? 0, 2)}</span>
-            <span className="text-xs text-slate-400">(그래프에 보이는 범위 기준)</span>
+            <span className="text-xs text-slate-400">{tr('(그래프에 보이는 범위 기준)')}</span>
           </div>
           <StatusBanner ok={holds}>
             {holds ? (
               <>
-                ✓ {side === 'pos' ? <Tex>{'x > N'}</Tex> : <Tex>{'x < -N'}</Tex>} 인 모든 x 에서{' '}
-                <Tex>{String.raw`|f(x)-L|<\varepsilon`}</Tex>. ε 를 더 줄여도 그에 맞는 N 을 찾을 수 있을까요?
+                ✓ {side === 'pos' ? <Tex>{'x > N'}</Tex> : <Tex>{'x < -N'}</Tex>} {tr('인 모든 x 에서')}{' '}
+                <Tex>{String.raw`|f(x)-L|<\varepsilon`}</Tex>{tr('. ε 를 더 줄여도 그에 맞는 N 을 찾을 수 있을까요?')}
               </>
             ) : ex.L === 'free' ? (
-              <>✗ 어떤 L 을 골라도, N 을 아무리 키워도 곡선이 계속 ε 띠를 드나듭니다 — 극한이 없습니다 (DNE).</>
+              <>{tr('✗ 어떤 L 을 골라도, N 을 아무리 키워도 곡선이 계속 ε 띠를 드나듭니다 — 극한이 없습니다 (DNE).')}</>
             ) : (
-              <>✗ 기준선 바깥에 ε 띠를 벗어나는 점(빨간색)이 있습니다. N 을 키워보세요.</>
+              <>{tr('✗ 기준선 바깥에 ε 띠를 벗어나는 점(빨간색)이 있습니다. N 을 키워보세요.')}</>
             )}
           </StatusBanner>
         </>
       ) : (
-        <StatusBanner ok={false}>이 방향에서는 수렴하지 않고 발산합니다 — 따라서 이쪽으로는 수평점근선이 없습니다.</StatusBanner>
+        <StatusBanner ok={false}>{tr('이 방향에서는 수렴하지 않고 발산합니다 — 따라서 이쪽으로는 수평점근선이 없습니다.')}</StatusBanner>
       )}
 
       <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700 ring-1 ring-slate-200">{ex.note}</p>

@@ -7,6 +7,7 @@ import { Arrow } from './Arrow';
 import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { StatusBanner } from '../common/Legend';
+import { useI18n } from '../../i18n';
 
 type M4 = [number, number, number, number];
 const I: M4 = [1, 0, 0, 1];
@@ -17,6 +18,7 @@ const lerpM = (A: M4, s: number): M4 => A.map((v, i) => (1 - s) * I[i] + s * v) 
  * "변환 진행도" 슬라이더로 항등변환에서 A 까지 부드럽게 변형시켜 볼 수 있다.
  */
 export function LinearTransformationViz({ info, options }: VizProps<'linear-transformation'>) {
+  const { tr } = useI18n();
   const { presets, viewport } = info.params;
   // 본문 링크의 ?preset=<id> 로 특정 예제에서 시작할 수 있다
   const [A, setA] = useState<M4>(() => presets.find((p) => p.id === options.preset)?.m ?? info.params.initial);
@@ -49,11 +51,11 @@ export function LinearTransformationViz({ info, options }: VizProps<'linear-tran
             {p.label}
           </button>
         ))}
-        <span className="self-center text-xs text-slate-500">그래프를 클릭/드래그하면 입력 벡터 x 가 이동합니다</span>
+        <span className="self-center text-xs text-slate-500">{tr('그래프를 클릭/드래그하면 입력 벡터 x 가 이동합니다')}</span>
       </div>
 
       <div className="mx-auto max-w-[520px]">
-        <Plot viewport={viewport} width={500} height={480} ariaLabel="선형변환" onPlotPointer={onPointer}>
+        <Plot viewport={viewport} width={500} height={480} ariaLabel={tr('선형변환')} onPlotPointer={onPointer}>
           {({ x: sx, y: sy, path }) => {
             const pt = (u: Vec2): [number, number] => img(u);
             const base = pt([0, 0]);
@@ -95,22 +97,22 @@ export function LinearTransformationViz({ info, options }: VizProps<'linear-tran
         <Slider label={<Tex>c</Tex>} value={c} onChange={setEntry(2)} min={-3} max={3} step={0.1} />
         <Slider label={<Tex>d</Tex>} value={d} onChange={setEntry(3)} min={-3} max={3} step={0.1} />
       </div>
-      <Slider label="변환 진행도 (0 = 항등변환 → 1 = A)" value={s} onChange={setS} min={0} max={1} step={0.01} accentClass="accent-amber-500" />
+      <Slider label={tr('변환 진행도 (0 = 항등변환 → 1 = A)')} value={s} onChange={setS} min={0} max={1} step={0.01} accentClass="accent-amber-500" />
 
       <div className="space-y-1 rounded-lg bg-slate-50 p-3 text-sm ring-1 ring-slate-200">
         <div className="overflow-x-auto">
           <Tex>{String.raw`A = \begin{bmatrix} ${fmt(a, 2)} & ${fmt(b, 2)} \\ ${fmt(c, 2)} & ${fmt(d, 2)} \end{bmatrix} = \begin{bmatrix} T(\mathbf{e}_1) & T(\mathbf{e}_2) \end{bmatrix},\quad A\begin{bmatrix} ${fmt(x[0], 2)} \\ ${fmt(x[1], 2)} \end{bmatrix} = ${fmt(x[0], 2)}\begin{bmatrix} ${fmt(a, 2)} \\ ${fmt(c, 2)} \end{bmatrix} + ${fmt(x[1], 2)}\begin{bmatrix} ${fmt(b, 2)} \\ ${fmt(d, 2)} \end{bmatrix} = \begin{bmatrix} ${fmt(applyMatrix(A, x)[0], 2)} \\ ${fmt(applyMatrix(A, x)[1], 2)} \end{bmatrix}`}</Tex>
         </div>
         <p>
-          <Tex>{String.raw`\det A = ad - bc =`}</Tex> <span className="font-mono">{fmt(det, 3)}</span> → 단위 정사각형의 넓이가 <span className="font-mono">{fmt(Math.abs(det), 3)}</span> 배{det < 0 && ' (방향 반전)'}
+          <Tex>{String.raw`\det A = ad - bc =`}</Tex> <span className="font-mono">{fmt(det, 3)}</span> {tr('→ 단위 정사각형의 넓이가')} <span className="font-mono">{fmt(Math.abs(det), 3)}</span> {tr('배')}{det < 0 && tr(' (방향 반전)')}
         </p>
       </div>
 
       <StatusBanner ok={Math.abs(det) > 1e-9}>
         {Math.abs(det) > 1e-9 ? (
-          <>두 열이 일차독립 → <Tex>{String.raw`A\mathbf{x} = \mathbf{0}`}</Tex> 은 자명해뿐(<b>일대일, one-to-one</b>)이고 두 열이 ℝ² 를 생성(<b>전사, onto</b>)합니다.</>
+          <>{tr('두 열이 일차독립 →')} <Tex>{String.raw`A\mathbf{x} = \mathbf{0}`}</Tex> {tr('은 자명해뿐(')}<b>{tr('일대일, one-to-one')}</b>{tr(')이고 두 열이 ℝ² 를 생성(')}<b>{tr('전사, onto')}</b>{tr(')합니다.')}</>
         ) : (
-          <>두 열이 일차종속 → 평면이 직선(또는 점)으로 찌그러집니다. 일대일도 전사도 아닙니다 (같은 곳으로 가는 x 가 여러 개, ℝ² 전체를 채우지 못함).</>
+          <>{tr('두 열이 일차종속 → 평면이 직선(또는 점)으로 찌그러집니다. 일대일도 전사도 아닙니다 (같은 곳으로 가는 x 가 여러 개, ℝ² 전체를 채우지 못함).')}</>
         )}
       </StatusBanner>
     </div>

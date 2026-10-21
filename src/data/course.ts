@@ -1,8 +1,10 @@
 import type { Course } from '../types/course';
+import { TITLES_EN } from './titlesEn';
 import { loadLectures, type LectureMeta, type VizAnchor } from './loadLectures';
 import { visualizations } from './visualizations';
 import { visualizations5to9 } from './visualizations5to9';
 import { visualizations10to15 } from './visualizations10to15';
+import { visualizations17to19 } from './visualizations17to19';
 
 /**
  * 강의 본문은 content/lectures/*.md (노트 원문) 에서 그대로 불러온다.
@@ -81,6 +83,9 @@ const lectureMetas: LectureMeta[] = [
       { code: 'Ch.3', title: 'Applications' },
     ],
   },
+  { number: 17, title: '직사각형으로 넓이 근사하기', topics: [{ code: '4.1', title: 'Approximating Area with Rectangles' }] },
+  { number: 18, title: '시그마 기호와 리만 합', topics: [{ code: '4.2', title: 'Sigma Notation' }] },
+  { number: 19, title: '정적분', topics: [{ code: '4.3', title: 'The Definite Integral' }] },
 ];
 
 /** `match` 가 들어 있는 줄의 끝에 [시각화 실행] 버튼이 붙는다 */
@@ -183,6 +188,13 @@ const vizAnchors: VizAnchor[] = [
   { lecture: 15, match: '* **설정 (Figure 3.14)**', vizId: 'optimization-problems', label: 'x 를 움직여 넓이 확인', options: { example: 'farmer' } },
   { lecture: 15, match: '* 곡선 위의 점은 $(x, \\sqrt{x})$', vizId: 'optimization-problems', label: '가장 가까운 점 찾기', options: { example: 'closest' } },
   { lecture: 15, match: '* 반지름 $r$ 인 원에 내접하는 직사각형의', vizId: 'optimization-problems', label: '직사각형 모양 바꿔 보기', options: { example: 'rectangle' } },
+  // 4장 적분
+  { lecture: 17, match: '**직사각형이 더 얇고 많아질수록 근사가 좋아집니다.**', vizId: 'riemann-sum', label: '직사각형 개수 늘려 보기' },
+  { lecture: 17, match: '* 고정된 $n$ 에서 $i$ 번째 직사각형은 폭', vizId: 'riemann-sum', label: 'Rₙ 이 1/2 로 수렴하는 모습' },
+  { lecture: 18, match: '**(a) 오른쪽 끝점** ($x_i^*', vizId: 'riemann-sum', label: '오른쪽 끝점으로 x² 아래 넓이', options: { example: 'x2', mode: 'right' } },
+  { lecture: 18, match: '**(b) 왼쪽 끝점** ($x_i^*', vizId: 'riemann-sum', label: '왼쪽 끝점과 비교하기', options: { example: 'x2', mode: 'left' } },
+  { lecture: 19, match: '> 정의 4.3.1 은 $f(x) \\ge 0$ 을 **요구하지 않습니다.**', vizId: 'riemann-sum', label: '부호 있는 넓이 확인하기', options: { example: 'sin-signed' } },
+  { lecture: 19, match: '* $h(x) = e^{-x^2}$ 이라 하자.', vizId: 'riemann-sum', label: 'e^{−x²} 의 리만 합 보기', options: { example: 'exp-neg-x2', mode: 'left' } },
 ];
 
 export const course: Course = {
@@ -191,6 +203,7 @@ export const course: Course = {
   title: 'Calculus for Math and Stats I',
   instructor: 'Carlos Miguel Cordoba Caycedo',
   term: '2026 Fall',
-  visualizations: { ...visualizations, ...visualizations5to9, ...visualizations10to15 },
+  visualizations: { ...visualizations, ...visualizations5to9, ...visualizations10to15, ...visualizations17to19 },
   lectures: loadLectures(lectureMetas, vizAnchors),
+  titlesEn: TITLES_EN['math-1x03-2026f'],
 };

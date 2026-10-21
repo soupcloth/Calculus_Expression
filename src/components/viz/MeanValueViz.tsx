@@ -10,21 +10,24 @@ import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { Legend } from '../common/Legend';
 import { ExampleTabs, initialTab } from '../common/ExampleTabs';
+import { useI18n } from '../../i18n';
 
 /** 롤의 정리 · 평균값 정리: 할선과 평행한 접선이 생기는 점 c 를 찾아서 보여 준다. */
 export function MeanValueViz({ info, options }: VizProps<'mean-value'>) {
+  const { tr } = useI18n();
   const { examples, initialExampleId } = info.params;
   const [activeId, setActiveId] = useState(() => initialTab(examples, options.example, initialExampleId));
   const ex = examples.find((e) => e.id === activeId) ?? examples[0];
   return (
     <div className="space-y-4">
-      <ExampleTabs items={examples} activeId={ex.id} onChange={setActiveId} ariaLabel="평균값 정리 예제" />
+      <ExampleTabs items={examples} activeId={ex.id} onChange={setActiveId} ariaLabel={tr('평균값 정리 예제')} />
       <Panel key={ex.id} ex={ex} startRolle={options.mode === 'rolle'} />
     </div>
   );
 }
 
 function Panel({ ex, startRolle }: { ex: MeanValueExample; startRolle: boolean }) {
+  const { tr } = useI18n();
   const { f, df, latex } = CALC3[ex.fn];
   const [a, setA] = useState(startRolle ? ex.rolle[0] : ex.a.initial);
   const [b, setB] = useState(startRolle ? ex.rolle[1] : ex.b.initial);
@@ -57,7 +60,7 @@ function Panel({ ex, startRolle }: { ex: MeanValueExample; startRolle: boolean }
         <Tex>{`f(x) = ${latex}`}</Tex>
       </p>
 
-      <Plot viewport={viewport} ariaLabel="평균값 정리: 할선과 평행한 접선">
+      <Plot viewport={viewport} ariaLabel={tr('평균값 정리: 할선과 평행한 접선')}>
         {({ x, y, path, paths }) => (
           <>
             <rect x={x(lo)} y={y(viewport.y[1])} width={Math.max(0, x(hi) - x(lo))} height={y(viewport.y[0]) - y(viewport.y[1])} className="fill-indigo-50/60" />
@@ -77,14 +80,14 @@ function Panel({ ex, startRolle }: { ex: MeanValueExample; startRolle: boolean }
 
       <Legend
         items={[
-          { label: <>할선 (기울기 = 평균 변화율)</>, swatch: 'bg-violet-600' },
-          { label: <>접선이 할선과 평행한 점 <Tex>c</Tex></>, swatch: 'bg-amber-500' },
+          { label: <>{tr('할선 (기울기 = 평균 변화율)')}</>, swatch: 'bg-violet-600' },
+          { label: <>{tr('접선이 할선과 평행한 점')} <Tex>c</Tex></>, swatch: 'bg-amber-500' },
         ]}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Slider label={<>왼쪽 끝 <Tex>a</Tex></>} value={a} onChange={setA} min={ex.a.min} max={ex.a.max} step={ex.a.step} />
-        <Slider label={<>오른쪽 끝 <Tex>b</Tex></>} value={b} onChange={setB} min={ex.b.min} max={ex.b.max} step={ex.b.step} />
+        <Slider label={<>{tr('왼쪽 끝')} <Tex>a</Tex></>} value={a} onChange={setA} min={ex.a.min} max={ex.a.max} step={ex.a.step} />
+        <Slider label={<>{tr('오른쪽 끝')} <Tex>b</Tex></>} value={b} onChange={setB} min={ex.b.min} max={ex.b.max} step={ex.b.step} />
       </div>
       <button
         type="button"
@@ -94,7 +97,7 @@ function Panel({ ex, startRolle }: { ex: MeanValueExample; startRolle: boolean }
         }}
         className="rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-200 hover:bg-slate-50"
       >
-        롤의 정리 상황으로 맞추기 (f(a) = f(b))
+        {tr('롤의 정리 상황으로 맞추기 (f(a) = f(b))')}
       </button>
 
       <div className="grid gap-2 text-sm sm:grid-cols-3">
@@ -104,22 +107,22 @@ function Panel({ ex, startRolle }: { ex: MeanValueExample; startRolle: boolean }
         <div className="rounded-lg bg-amber-50 p-2 ring-1 ring-amber-200 sm:col-span-2">
           {cs.length ? (
             <>
-              <Tex>{"f'(c)"}</Tex> = 평균 변화율인 <Tex>c</Tex> :{' '}
+              <Tex>{"f'(c)"}</Tex> {tr('= 평균 변화율인')} <Tex>c</Tex> :{' '}
               <span className="font-mono">{cs.map((c) => fmt(c, 3)).join(', ')}</span>
             </>
           ) : (
-            <>(a, b) 안에서 찾지 못했습니다.</>
+            <>{tr('(a, b) 안에서 찾지 못했습니다.')}</>
           )}
         </div>
       </div>
       <p className="text-sm text-slate-700">
         {isRolle ? (
           <>
-            <strong>롤의 정리 상황</strong>: <Tex>{String.raw`f(a) = f(b)`}</Tex> 이므로 평균 변화율이 0 이고, 접선이 <strong>수평</strong>인 점 c 가 반드시 있습니다.
+            <strong>{tr('롤의 정리 상황')}</strong>: <Tex>{String.raw`f(a) = f(b)`}</Tex> {tr('이므로 평균 변화율이 0 이고, 접선이')} <strong>{tr('수평')}</strong>{tr('인 점 c 가 반드시 있습니다.')}
           </>
         ) : (
           <>
-            연속이고 미분가능하므로 평균값 정리가 보장하는 <Tex>c</Tex> 가 존재합니다. 구간을 움직이며 접선이 항상 할선과 평행해지는 점을 확인하세요.
+            {tr('연속이고 미분가능하므로 평균값 정리가 보장하는')} <Tex>c</Tex> {tr('가 존재합니다. 구간을 움직이며 접선이 항상 할선과 평행해지는 점을 확인하세요.')}
           </>
         )}
       </p>

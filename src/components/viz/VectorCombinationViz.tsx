@@ -7,6 +7,7 @@ import { Arrow } from './Arrow';
 import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { StatusBanner } from '../common/Legend';
+import { useI18n } from '../../i18n';
 
 const PRESETS: { label: string; v1: Vec2; v2: Vec2 }[] = [
   { label: '독립 (Span = ℝ²)', v1: [2, 1], v2: [-1, 2] },
@@ -20,6 +21,7 @@ const PRESETS: { label: string; v1: Vec2; v2: Vec2 }[] = [
  * 그래프를 클릭(드래그)하면 b 를 옮길 수 있다.
  */
 export function VectorCombinationViz({ info }: VizProps<'vector-combination'>) {
+  const { tr } = useI18n();
   const { viewport } = info.params;
   const [v1, setV1] = useState<Vec2>(info.params.v1);
   const [v2, setV2] = useState<Vec2>(info.params.v2);
@@ -53,13 +55,13 @@ export function VectorCombinationViz({ info }: VizProps<'vector-combination'>) {
       <div className="flex flex-wrap gap-2">
         {PRESETS.map((p) => (
           <button key={p.label} type="button" onClick={() => { setV1(p.v1); setV2(p.v2); setC1(0); setC2(0); }} className="rounded-lg bg-white px-3 py-1.5 text-sm ring-1 ring-slate-200 hover:bg-slate-50">
-            {p.label}
+            {tr(p.label)}
           </button>
         ))}
-        <span className="self-center text-xs text-slate-500">그래프를 클릭/드래그하면 목표 b 가 이동합니다</span>
+        <span className="self-center text-xs text-slate-500">{tr('그래프를 클릭/드래그하면 목표 b 가 이동합니다')}</span>
       </div>
 
-      <Plot viewport={viewport} width={520} height={388} ariaLabel="벡터의 일차결합" onPlotPointer={onPointer}>
+      <Plot viewport={viewport} width={520} height={388} ariaLabel={tr('벡터의 일차결합')} onPlotPointer={onPointer}>
         {({ x, y, inner }) => {
           const O = { x: x(0), y: y(0) };
           const P = (v: Vec2) => ({ x: x(v[0]), y: y(v[1]) });
@@ -87,10 +89,10 @@ export function VectorCombinationViz({ info }: VizProps<'vector-combination'>) {
       </Plot>
 
       <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-        {vecSlider('v_1 의 x', v1[0], (v) => setV1([v, v1[1]]))}
-        {vecSlider('v_1 의 y', v1[1], (v) => setV1([v1[0], v]))}
-        {vecSlider('v_2 의 x', v2[0], (v) => setV2([v, v2[1]]))}
-        {vecSlider('v_2 의 y', v2[1], (v) => setV2([v2[0], v]))}
+        {vecSlider(tr('v_1 의 x'), v1[0], (v) => setV1([v, v1[1]]))}
+        {vecSlider(tr('v_1 의 y'), v1[1], (v) => setV1([v1[0], v]))}
+        {vecSlider(tr('v_2 의 x'), v2[0], (v) => setV2([v, v2[1]]))}
+        {vecSlider(tr('v_2 의 y'), v2[1], (v) => setV2([v2[0], v]))}
         <Slider label={<Tex>c_1</Tex>} value={c1} onChange={setC1} min={-4} max={4} step={0.1} accentClass="accent-indigo-500" />
         <Slider label={<Tex>c_2</Tex>} value={c2} onChange={setC2} min={-4} max={4} step={0.1} accentClass="accent-rose-500" />
       </div>
@@ -104,22 +106,22 @@ export function VectorCombinationViz({ info }: VizProps<'vector-combination'>) {
       <StatusBanner ok={res.inSpan}>
         {res.inSpan ? (
           <>
-            b ∈ Span{'{'}v₁, v₂{'}'} — <Tex>{String.raw`A\mathbf{x} = \mathbf{b}`}</Tex> 는 해가 {res.independent ? '유일하게' : '무수히 많이'} 있습니다.
-            {reached && ' 지금 c₁, c₂ 로 b 에 정확히 도달했습니다!'}
+            b ∈ Span{'{'}v₁, v₂{'}'} — <Tex>{String.raw`A\mathbf{x} = \mathbf{b}`}</Tex> {tr('는 해가')} {res.independent ? tr('유일하게') : tr('무수히 많이')} {tr('있습니다.')}
+            {reached && tr(' 지금 c₁, c₂ 로 b 에 정확히 도달했습니다!')}
           </>
         ) : (
-          <>b ∉ Span{'{'}v₁, v₂{'}'} — v₁, v₂ 의 어떤 일차결합으로도 b 에 닿을 수 없으므로 <Tex>{String.raw`A\mathbf{x} = \mathbf{b}`}</Tex> 는 해가 없습니다 (inconsistent).</>
+          <>b ∉ Span{'{'}v₁, v₂{'}'} {tr('— v₁, v₂ 의 어떤 일차결합으로도 b 에 닿을 수 없으므로')} <Tex>{String.raw`A\mathbf{x} = \mathbf{b}`}</Tex> {tr('는 해가 없습니다 (inconsistent).')}</>
         )}
       </StatusBanner>
 
       <label className="flex items-center gap-2 text-sm text-slate-600">
         <input type="checkbox" checked={showAnswer} onChange={(e) => setShowAnswer(e.target.checked)} className="accent-indigo-600" />
-        정답 계수 보기
+        {tr('정답 계수 보기')}
       </label>
       {showAnswer && (
         <p className="text-sm text-slate-700">
-          {res.coeffs ? <Tex>{`(c_1, c_2) = (${fmt(res.coeffs[0], 3)},\\ ${fmt(res.coeffs[1], 3)})`}</Tex> : '해가 없으므로 맞는 계수가 없습니다.'}
-          {res.coeffs && !res.independent && ' (여러 답 중 하나)'}
+          {res.coeffs ? <Tex>{`(c_1, c_2) = (${fmt(res.coeffs[0], 3)},\\ ${fmt(res.coeffs[1], 3)})`}</Tex> : tr('해가 없으므로 맞는 계수가 없습니다.')}
+          {res.coeffs && !res.independent && tr(' (여러 답 중 하나)')}
         </p>
       )}
     </div>

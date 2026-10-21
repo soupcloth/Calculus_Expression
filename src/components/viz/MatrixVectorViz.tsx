@@ -4,6 +4,7 @@ import { fmt } from '../../lib/format';
 import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { ExampleTabs, initialTab } from '../common/ExampleTabs';
+import { useI18n } from '../../i18n';
 
 const COLORS = ['indigo', 'rose', 'emerald', 'amber', 'sky'] as const;
 const CELL: Record<(typeof COLORS)[number], string> = {
@@ -22,18 +23,20 @@ const col = (vals: number[]) => String.raw`\begin{bmatrix} ${vals.map(num).join(
  *  행-벡터 규칙:     (Ax)ᵢ = (A 의 i번째 행) · x
  */
 export function MatrixVectorViz({ info, options }: VizProps<'matrix-vector'>) {
+  const { tr } = useI18n();
   const { presets, initialPresetId, xRange } = info.params;
   const [presetId, setPresetId] = useState(() => initialTab(presets, options.example, initialPresetId));
   const preset = presets.find((p) => p.id === presetId) ?? presets[0];
   return (
     <div className="space-y-4">
-      <ExampleTabs items={presets} activeId={preset.id} onChange={setPresetId} ariaLabel="행렬 예제" />
+      <ExampleTabs items={presets} activeId={preset.id} onChange={setPresetId} ariaLabel={tr('행렬 예제')} />
       <Panel key={preset.id} preset={preset} range={xRange} />
     </div>
   );
 }
 
 function Panel({ preset, range }: { preset: MatrixVectorPreset; range: { min: number; max: number; step: number } }) {
+  const { tr } = useI18n();
   const { A } = preset;
   const m = A.length;
   const n = A[0].length;
@@ -46,7 +49,7 @@ function Panel({ preset, range }: { preset: MatrixVectorPreset; range: { min: nu
   return (
     <div className="space-y-4">
       <p className="text-sm text-slate-600">
-        <Tex>{String.raw`A`}</Tex> 는 {m}×{n} 행렬, <Tex>{String.raw`\mathbf{x}`}</Tex> 는 ℝ<sup>{n}</sup> 의 벡터 → <Tex>{String.raw`A\mathbf{x}`}</Tex> 는 ℝ<sup>{m}</sup> 의 벡터 ({m}×{n} 곱하기 {n}×1 = {m}×1)
+        <Tex>{String.raw`A`}</Tex> {tr('는')} {m}×{n} {tr('행렬,')} <Tex>{String.raw`\mathbf{x}`}</Tex> {tr('는 ℝ')}<sup>{n}</sup> {tr('의 벡터 →')} <Tex>{String.raw`A\mathbf{x}`}</Tex> {tr('는 ℝ')}<sup>{m}</sup> {tr('의 벡터 (')}{m}×{n} {tr('곱하기')} {n}×1 = {m}×1)
       </p>
 
       {/* 색으로 열과 x 의 성분을 대응시킨 행렬 */}
@@ -103,7 +106,7 @@ function Panel({ preset, range }: { preset: MatrixVectorPreset; range: { min: nu
 
       <div className="space-y-3 rounded-lg bg-slate-50 p-3 text-sm ring-1 ring-slate-200">
         <div>
-          <p className="mb-1 text-xs font-semibold text-slate-500">① 정의 — 열들의 일차결합</p>
+          <p className="mb-1 text-xs font-semibold text-slate-500">{tr('① 정의 — 열들의 일차결합')}</p>
           <div className="overflow-x-auto">
             <Tex>
               {`${x.map((v, j) => `${num(v)}${col(cols[j])}`).join(' + ')} = ${scaledCols.map((c) => col(c)).join(' + ')} = ${col(result)}`}
@@ -111,7 +114,7 @@ function Panel({ preset, range }: { preset: MatrixVectorPreset; range: { min: nu
           </div>
         </div>
         <div>
-          <p className="mb-1 text-xs font-semibold text-slate-500">② 행-벡터 규칙 — 각 행과 x 의 내적</p>
+          <p className="mb-1 text-xs font-semibold text-slate-500">{tr('② 행-벡터 규칙 — 각 행과 x 의 내적')}</p>
           <div className="overflow-x-auto">
             <Tex>
               {String.raw`\begin{bmatrix} ${A.map((row) => row.map((a, j) => `(${num(a)})(${num(x[j])})`).join(' + ')).join(String.raw` \\ `)} \end{bmatrix} = ${col(result)}`}

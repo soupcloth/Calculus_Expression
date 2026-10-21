@@ -1,4 +1,5 @@
 import type { Course } from '../../types/course';
+import { TITLES_EN } from '../titlesEn';
 import { loadLectures, type LectureMeta } from '../loadLectures';
 
 /**
@@ -31,4 +32,5 @@ export const compsci1md3: Course = {
   practice: true,
   visualizations: {},
   lectures: loadLectures(lectureMetas, []),
+  titlesEn: TITLES_EN['compsci-1md3-2026f'],
 };

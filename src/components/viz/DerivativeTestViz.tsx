@@ -9,18 +9,20 @@ import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { Legend } from '../common/Legend';
 import { ExampleTabs, initialTab } from '../common/ExampleTabs';
+import { useI18n } from '../../i18n';
 
 /**
  * f, f′, f″ 를 위아래로 놓고 x 를 움직인다.
  * f′ 부호 → 증가/감소, f″ 부호 → 오목성, f′ = 0 인 점에서 1계·2계 판정법 비교.
  */
 export function DerivativeTestViz({ info, options }: VizProps<'derivative-test'>) {
+  const { tr } = useI18n();
   const { examples, initialExampleId } = info.params;
   const [activeId, setActiveId] = useState(() => initialTab(examples, options.example, initialExampleId));
   const ex = examples.find((e) => e.id === activeId) ?? examples[0];
   return (
     <div className="space-y-4">
-      <ExampleTabs items={examples} activeId={ex.id} onChange={setActiveId} ariaLabel="판정법 예제" />
+      <ExampleTabs items={examples} activeId={ex.id} onChange={setActiveId} ariaLabel={tr('판정법 예제')} />
       <Panel key={ex.id} ex={ex} />
     </div>
   );
@@ -29,6 +31,7 @@ export function DerivativeTestViz({ info, options }: VizProps<'derivative-test'>
 const EPS = 1e-9;
 
 function Panel({ ex }: { ex: DerivativeTestExample }) {
+  const { tr } = useI18n();
   const { f, df, ddf, latex } = CALC3[ex.fn];
   const [x0, setX0] = useState(ex.x.initial);
   const { viewport } = ex;
@@ -43,14 +46,14 @@ function Panel({ ex }: { ex: DerivativeTestExample }) {
   const near = Math.abs(s1) < 1e-9;
   const tangent = lineThrough(x0, f(x0), s1, viewport.x, viewport.y);
 
-  const trend = s1 > EPS ? '증가' : s1 < -EPS ? '감소' : '기울기 0';
-  const curv = s2 > EPS ? 'concave up (∪)' : s2 < -EPS ? 'concave down (∩)' : '오목성이 바뀌는 자리';
+  const trend = s1 > EPS ? tr('증가') : s1 < -EPS ? tr('감소') : tr('기울기 0');
+  const curv = s2 > EPS ? 'concave up (∪)' : s2 < -EPS ? 'concave down (∩)' : tr('오목성이 바뀌는 자리');
 
   let verdict = '';
   if (near) {
-    if (s2 > 1e-3) verdict = "f′ ≈ 0 이고 f″ > 0 → 2계 판정법: 지역 최솟값";
-    else if (s2 < -1e-3) verdict = "f′ ≈ 0 이고 f″ < 0 → 2계 판정법: 지역 최댓값";
-    else verdict = "f′ ≈ 0 이고 f″ ≈ 0 → 2계 판정법은 판정 불가! 1계 판정법(f′ 의 부호 변화)으로 돌아가야 합니다.";
+    if (s2 > 1e-3) verdict = tr('f′ ≈ 0 이고 f″ > 0 → 2계 판정법: 지역 최솟값');
+    else if (s2 < -1e-3) verdict = tr('f′ ≈ 0 이고 f″ < 0 → 2계 판정법: 지역 최댓값');
+    else verdict = tr('f′ ≈ 0 이고 f″ ≈ 0 → 2계 판정법은 판정 불가! 1계 판정법(f′ 의 부호 변화)으로 돌아가야 합니다.');
   }
 
   return (
@@ -59,7 +62,7 @@ function Panel({ ex }: { ex: DerivativeTestExample }) {
         <Tex>{`f(x) = ${latex}`}</Tex>
       </p>
 
-      <Plot viewport={viewport} height={240} ariaLabel="함수 f: 오목성에 따라 색이 달라짐">
+      <Plot viewport={viewport} height={240} ariaLabel={tr('함수 f: 오목성에 따라 색이 달라짐')}>
         {({ x, y, path, paths }) => (
           <>
             <path d={path(tangent)} className="fill-none stroke-slate-400" strokeDasharray="5 4" />
@@ -71,13 +74,13 @@ function Panel({ ex }: { ex: DerivativeTestExample }) {
       </Plot>
       <Legend
         items={[
-          { label: <>f″ &gt; 0 : concave up (접선보다 위)</>, swatch: 'bg-sky-600' },
-          { label: <>f″ &lt; 0 : concave down (접선보다 아래)</>, swatch: 'bg-orange-500' },
+          { label: <>{tr('f″ > 0 : concave up (접선보다 위)')}</>, swatch: 'bg-sky-600' },
+          { label: <>{tr('f″ < 0 : concave down (접선보다 아래)')}</>, swatch: 'bg-orange-500' },
         ]}
       />
 
       <div className="grid gap-3 md:grid-cols-2">
-        <Plot viewport={{ x: viewport.x, y: ex.dfY }} height={200} ariaLabel="1계 도함수 f′">
+        <Plot viewport={{ x: viewport.x, y: ex.dfY }} height={200} ariaLabel={tr('1계 도함수 f′')}>
           {({ x, y, path, paths, inner }) => (
             <>
               <path d={paths(dfSegs)} className="fill-none stroke-emerald-600" strokeWidth={2.4} />
@@ -87,7 +90,7 @@ function Panel({ ex }: { ex: DerivativeTestExample }) {
             </>
           )}
         </Plot>
-        <Plot viewport={{ x: viewport.x, y: ex.ddfY }} height={200} ariaLabel="2계 도함수 f″">
+        <Plot viewport={{ x: viewport.x, y: ex.ddfY }} height={200} ariaLabel={tr('2계 도함수 f″')}>
           {({ x, y, path, paths, inner }) => (
             <>
               <path d={paths(ddfSegs)} className="fill-none stroke-violet-600" strokeWidth={2.4} />
@@ -99,7 +102,7 @@ function Panel({ ex }: { ex: DerivativeTestExample }) {
         </Plot>
       </div>
 
-      <Slider label={<>점 <Tex>x</Tex></>} value={x0} onChange={setX0} min={ex.x.min} max={ex.x.max} step={ex.x.step} />
+      <Slider label={<>{tr('점')} <Tex>x</Tex></>} value={x0} onChange={setX0} min={ex.x.min} max={ex.x.max} step={ex.x.step} />
 
       <div className="grid gap-2 text-sm sm:grid-cols-3">
         <div className="rounded-lg bg-emerald-50 p-2 ring-1 ring-emerald-200">
@@ -110,7 +113,7 @@ function Panel({ ex }: { ex: DerivativeTestExample }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-slate-600">f′ = 0 인 점으로 이동:</span>
+        <span className="text-slate-600">{tr('f′ = 0 인 점으로 이동:')}</span>
         {ex.critical.map((c) => (
           <button key={c} type="button" onClick={() => setX0(c)} className="rounded-lg bg-white px-3 py-1 ring-1 ring-slate-200 hover:bg-slate-50">
             x = {c}

@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { VisualizationInfo, VizLaunch } from '../../types/visualization';
 import { clamp } from '../../lib/numeric';
 import { VizRenderer } from '../viz/VizRenderer';
+import { useI18n } from '../../i18n';
+import { translateDeep } from '../../i18nEn';
 
 type OverlayMode = 'floating' | 'docked';
 
@@ -16,7 +18,9 @@ interface VizOverlayProps {
  * - floating: 반투명 배경 위에 뜨는 드래그 가능한 창 (헤더를 잡고 이동)
  * - docked:  오른쪽에서 밀려 나오는 슬라이드 패널 (본문을 계속 읽을 수 있음)
  */
-export function VizOverlay({ launch, info, onClose }: VizOverlayProps) {
+export function VizOverlay({ launch, info: infoKo, onClose }: VizOverlayProps) {
+  const { t, lang } = useI18n();
+  const info = useMemo(() => (infoKo && lang === 'en' ? translateDeep(infoKo) : infoKo), [infoKo, lang]);
   const [mode, setMode] = useState<OverlayMode>('floating');
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null); // null = 화면 중앙
   const panelRef = useRef<HTMLDivElement>(null);
@@ -88,7 +92,7 @@ export function VizOverlay({ launch, info, onClose }: VizOverlayProps) {
         >
           <div className="min-w-0 flex-1">
             <h2 id={titleId} className="truncate font-semibold text-slate-900">
-              {info?.title ?? '시각화를 찾을 수 없습니다'}
+              {info?.title ?? t('viz.notFound')}
             </h2>
             {info && (
               <p className="truncate text-xs text-slate-500">
@@ -102,12 +106,12 @@ export function VizOverlay({ launch, info, onClose }: VizOverlayProps) {
             onClick={() => setMode(mode === 'floating' ? 'docked' : 'floating')}
             className="rounded-md px-2 py-1 text-xs text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
           >
-            {mode === 'floating' ? '⇥ 옆에 고정' : '⧉ 떠 있는 창'}
+            {mode === 'floating' ? t('viz.dock') : t('viz.float')}
           </button>
           <button
             type="button"
             onClick={onClose}
-            aria-label="닫기"
+            aria-label={t('viz.close')}
             className="rounded-md px-2 py-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
           >
             ✕
@@ -118,7 +122,7 @@ export function VizOverlay({ launch, info, onClose }: VizOverlayProps) {
           {info ? (
             <VizRenderer key={`${launch.vizId}?${JSON.stringify(launch.options)}`} info={info} options={launch.options} />
           ) : (
-            <p className="text-sm text-rose-700">vizId “{launch.vizId}” 가 데이터에 없습니다.</p>
+            <p className="text-sm text-rose-700">{t('viz.idMissing', { id: launch.vizId })}</p>
           )}
         </div>
       </div>

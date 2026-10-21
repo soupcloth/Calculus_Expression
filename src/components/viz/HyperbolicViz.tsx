@@ -6,6 +6,7 @@ import { Plot } from './Plot';
 import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { Legend } from '../common/Legend';
+import { useI18n } from '../../i18n';
 
 const range = (lo: number, hi: number, n: number) => Array.from({ length: n + 1 }, (_, i) => lo + ((hi - lo) * i) / n);
 
@@ -14,6 +15,7 @@ const range = (lo: number, hi: number, n: number) => Array.from({ length: n + 1 
  * (cos t, sin t) 가 단위원 위를 움직이는 것과 짝을 이룬다. cosh 는 eᵗ/2 와 e⁻ᵗ/2 의 합이다.
  */
 export function HyperbolicViz({ info }: VizProps<'hyperbolic'>) {
+  const { tr } = useI18n();
   const { t: tParam } = info.params;
   const [t, setT] = useState(tParam.initial);
   const [mode, setMode] = useState<'hyperbola' | 'circle'>('hyperbola');
@@ -33,7 +35,7 @@ export function HyperbolicViz({ info }: VizProps<'hyperbolic'>) {
 
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="비교 대상" className="flex gap-2">
+      <div role="tablist" aria-label={tr('비교 대상')} className="flex gap-2">
         {(['hyperbola', 'circle'] as const).map((m) => (
           <button
             key={m}
@@ -43,13 +45,13 @@ export function HyperbolicViz({ info }: VizProps<'hyperbolic'>) {
             onClick={() => setMode(m)}
             className={`rounded-lg px-3 py-1.5 text-sm ring-1 ${mode === m ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white ring-slate-200 hover:bg-slate-50'}`}
           >
-            {m === 'hyperbola' ? '쌍곡선 x² − y² = 1' : '(비교) 단위원 x² + y² = 1'}
+            {m === 'hyperbola' ? tr('쌍곡선 x² − y² = 1') : tr('(비교) 단위원 x² + y² = 1')}
           </button>
         ))}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Plot viewport={geoViewport} height={300} ariaLabel="쌍곡선 또는 단위원 위의 점">
+        <Plot viewport={geoViewport} height={300} ariaLabel={tr('쌍곡선 또는 단위원 위의 점')}>
           {({ x, y, path }) => (
             <>
               {mode === 'hyperbola' ? (
@@ -70,7 +72,7 @@ export function HyperbolicViz({ info }: VizProps<'hyperbolic'>) {
           )}
         </Plot>
 
-        <Plot viewport={{ x: [-3, 3], y: [-10, 10] }} height={300} ariaLabel="cosh, sinh 와 지수함수 그래프">
+        <Plot viewport={{ x: [-3, 3], y: [-10, 10] }} height={300} ariaLabel={tr('cosh, sinh 와 지수함수 그래프')}>
           {({ x, y, path }) => (
             <>
               <path d={path(curve((s) => Math.exp(s) / 2))} className="fill-none stroke-orange-400" strokeDasharray="5 4" strokeWidth={1.8} />
@@ -87,14 +89,14 @@ export function HyperbolicViz({ info }: VizProps<'hyperbolic'>) {
 
       <Legend
         items={[
-          { label: <><Tex>{String.raw`\cosh t`}</Tex> (쌍곡선의 x 좌표)</>, swatch: 'bg-blue-600' },
-          { label: <><Tex>{String.raw`\sinh t`}</Tex> (y 좌표)</>, swatch: 'bg-violet-600' },
+          { label: <><Tex>{String.raw`\cosh t`}</Tex> {tr('(쌍곡선의 x 좌표)')}</>, swatch: 'bg-blue-600' },
+          { label: <><Tex>{String.raw`\sinh t`}</Tex> {tr('(y 좌표)')}</>, swatch: 'bg-violet-600' },
           { label: <><Tex>{String.raw`e^{t}/2`}</Tex></>, swatch: 'bg-orange-400' },
           { label: <><Tex>{String.raw`e^{-t}/2`}</Tex></>, swatch: 'bg-emerald-500' },
         ]}
       />
 
-      <Slider label={<>매개변수 <Tex>t</Tex></>} value={t} onChange={setT} min={tParam.min} max={tParam.max} step={tParam.step} />
+      <Slider label={<>{tr('매개변수')} <Tex>t</Tex></>} value={t} onChange={setT} min={tParam.min} max={tParam.max} step={tParam.step} />
 
       <div className="grid gap-2 text-sm sm:grid-cols-3">
         <div className="rounded-lg bg-blue-50 p-2 ring-1 ring-blue-200">
@@ -113,8 +115,8 @@ export function HyperbolicViz({ info }: VizProps<'hyperbolic'>) {
       </div>
       <p className="text-sm text-slate-600">
         {mode === 'hyperbola'
-          ? '점 (cosh t, sinh t) 는 t 가 변해도 항상 쌍곡선 위에 있습니다. 항등식의 부호가 삼각함수와 다른(− 대 +) 이유입니다.'
-          : '삼각함수는 원 위를 돌고(주기적), 쌍곡함수는 쌍곡선을 따라 한없이 뻗어 갑니다. 위 탭과 비교해 보세요.'}
+          ? tr('점 (cosh t, sinh t) 는 t 가 변해도 항상 쌍곡선 위에 있습니다. 항등식의 부호가 삼각함수와 다른(− 대 +) 이유입니다.')
+          : tr('삼각함수는 원 위를 돌고(주기적), 쌍곡함수는 쌍곡선을 따라 한없이 뻗어 갑니다. 위 탭과 비교해 보세요.')}
       </p>
     </div>
   );

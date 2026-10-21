@@ -1,10 +1,21 @@
 import type { Lecture, Section, TopicTag } from '../types/course';
+import { EN } from '../i18nEn';
 
 /**
  * content/lectures/lecture-N.md (Obsidian 노트 원문) 를 그대로 불러와 Lecture 로 변환한다.
  * 본문은 한 글자도 요약하지 않고, `## ` 제목 단위로 Section 을 나눌 뿐이다.
  */
 const rawNotes = import.meta.glob('/content/**/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+/**
+ * 영어 번역본은 content-en/ 에 같은 경로로 둔다. 한국어 노트와 **줄 단위로 일대일 대응**해야 하며
+ * (한글이 없는 줄은 그대로, 한글이 있는 줄만 번역), 그래서 시각화 버튼 위치를 한국어 노트에서 찾은 줄 번호로 똑같이 붙인다.
+ */
+const rawNotesEn = import.meta.glob('/content-en/**/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -48,21 +59,31 @@ function parseFrontmatter(raw: string): { data: Record<string, string>; body: st
   return { data, body: raw.slice(m[0].length) };
 }
 
-function injectVizLinks(body: string, lectureNumber: number, anchors: VizAnchor[]): string {
+/**
+ * `matchSource`(한국어 본문)에서 앵커가 걸리는 줄을 찾고, 같은 줄 번호의 `body` 끝에 버튼 링크를 붙인다.
+ * 한국어 본문은 body === matchSource, 영어 본문은 줄 수가 같은 번역본이다.
+ */
+function injectVizLinks(body: string, matchSource: string, lectureNumber: number, anchors: VizAnchor[], lang: 'ko' | 'en'): string {
   const lines = body.split('\n');
+  const src = matchSource.split('\n');
+  if (lines.length !== src.length) {
+    console.warn(`[i18n] lecture ${lectureNumber}: translated note has ${lines.length} lines, expected ${src.length}`);
+    return body;
+  }
   for (const a of anchors.filter((x) => x.lecture === lectureNumber)) {
-    const hits = lines.flatMap((l, i) => (l.includes(a.match) ? [i] : []));
+    const hits = src.flatMap((l, i) => (l.includes(a.match) ? [i] : []));
     if (hits.length !== 1) {
-      console.warn(`[viz anchor] lecture ${lectureNumber}: "${a.match}" matched ${hits.length} lines (expected 1)`);
+      if (lang === 'ko') console.warn(`[viz anchor] lecture ${lectureNumber}: "${a.match}" matched ${hits.length} lines (expected 1)`);
       continue;
     }
     const query = a.options ? `?${new URLSearchParams(a.options)}` : '';
-    lines[hits[0]] = `${lines[hits[0]].replace(/\s+$/, '')} [${a.label}](viz:${a.vizId}${query})`;
+    const label = lang === 'en' ? (EN[a.label] ?? a.label) : a.label;
+    lines[hits[0]] = `${lines[hits[0]].replace(/\s+$/, '')} [${label}](viz:${a.vizId}${query})`;
   }
   return lines.join('\n');
 }
 
-function splitSections(body: string, lectureId: string): Section[] {
+function splitSections(body: string, lectureId: string, introHeading: string): Section[] {
   const sections: Section[] = [];
   let current: { heading: string; lines: string[] } | null = null;
   let intro: string[] = [];
@@ -95,28 +116,35 @@ function splitSections(body: string, lectureId: string): Section[] {
   }
   push();
   const introText = intro.join('\n').trim();
-  if (introText) sections.unshift({ id: `${lectureId}-intro`, heading: '개요', markdown: introText });
+  if (introText) sections.unshift({ id: `${lectureId}-intro`, heading: introHeading, markdown: introText });
   return sections;
 }
+
+const clean = (raw: string) => {
+  const { data, body } = parseFrontmatter(raw.replace(/\r\n/g, '\n'));
+  return { data, body: body.replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]\s*/g, '') }; // Obsidian [[위키링크]] 제거
+};
 
 export function loadLectures(metas: LectureMeta[], anchors: VizAnchor[]): Lecture[] {
   return metas.map((meta) => {
     const file = meta.file ?? (meta.kind === 'foundation' ? 'lectures/foundations.md' : `lectures/lecture-${meta.number}.md`);
-    const path = `/content/${file}`;
-    const raw = rawNotes[path];
-    if (raw === undefined) throw new Error(`Missing lecture note: ${path}`);
-    const { data, body } = parseFrontmatter(raw.replace(/\r\n/g, '\n'));
+    const raw = rawNotes[`/content/${file}`];
+    if (raw === undefined) throw new Error(`Missing lecture note: /content/${file}`);
     const id = `lec-${String(meta.number).padStart(2, '0')}`;
-    const cleaned = body.replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]\s*/g, ''); // Obsidian [[위키링크]] 제거
+    const ko = clean(raw);
+    const rawEn = rawNotesEn[`/content-en/${file}`];
+    const en = rawEn === undefined ? null : clean(rawEn);
+    const koBody = injectVizLinks(ko.body, ko.body, meta.number, anchors, 'ko');
     return {
       id,
       kind: meta.kind,
       when: meta.when,
       number: meta.number,
-      date: data.lecture_date ?? '',
+      date: ko.data.lecture_date ?? '',
       title: meta.title,
       topics: meta.topics,
-      sections: splitSections(injectVizLinks(cleaned, meta.number, anchors), id),
+      sections: splitSections(koBody, id, '개요'),
+      sectionsEn: en ? splitSections(injectVizLinks(en.body, ko.body, meta.number, anchors, 'en'), id, 'Overview') : undefined,
     };
   });
 }

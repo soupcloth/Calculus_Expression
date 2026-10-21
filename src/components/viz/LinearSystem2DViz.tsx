@@ -6,6 +6,7 @@ import { Plot } from './Plot';
 import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { Legend, StatusBanner } from '../common/Legend';
+import { useI18n } from '../../i18n';
 
 /** a x + b y = c 의 직선 (b = 0 이면 수직선, a = b = 0 이면 그리지 않음) */
 function linePoints(a: number, b: number, c: number, [x0, x1]: [number, number], [y0, y1]: [number, number]): [number, number][] {
@@ -21,6 +22,7 @@ const eqTex = (a: number, b: number, c: number) => `${fmt(a, 2)}x ${b < 0 ? '-' 
  * 어떤 선형연립방정식이든 해는 0개, 1개, 무한히 많은 것 중 하나이며 "딱 2개" 는 불가능하다.
  */
 export function LinearSystem2DViz({ info }: VizProps<'linear-system-2d'>) {
+  const { tr } = useI18n();
   const { initial, presets, coefRange, viewport } = info.params;
   const [coef, setCoef] = useState<Coef2x3>(initial);
   const [a1, b1, c1, a2, b2, c2] = coef;
@@ -32,10 +34,10 @@ export function LinearSystem2DViz({ info }: VizProps<'linear-system-2d'>) {
 
   const banner =
     result.kind === 'unique'
-      ? { ok: true, text: `유일해: (x, y) = (${fmt(result.x!, 3)}, ${fmt(result.y!, 3)}) — 두 직선이 한 점에서 만납니다. (행렬식 ${fmt(result.det, 3)} ≠ 0)` }
+      ? { ok: true, text: tr('유일해: (x, y) = ({x}, {y}) — 두 직선이 한 점에서 만납니다. (행렬식 {d} ≠ 0)', { x: fmt(result.x!, 3), y: fmt(result.y!, 3), d: fmt(result.det, 3) }) }
       : result.kind === 'none'
-        ? { ok: false, text: '해가 없음 (inconsistent) — 두 직선이 평행하여 만나지 않습니다.' }
-        : { ok: true, text: '무한히 많은 해 — 두 방정식이 같은 직선을 나타냅니다. (자유변수가 생김)' };
+        ? { ok: false, text: tr('해가 없음 (inconsistent) — 두 직선이 평행하여 만나지 않습니다.') }
+        : { ok: true, text: tr('무한히 많은 해 — 두 방정식이 같은 직선을 나타냅니다. (자유변수가 생김)') };
 
   const s = (label: string, i: number) => (
     <Slider key={label} label={<Tex>{label}</Tex>} value={coef[i]} onChange={set(i)} min={coefRange.min} max={coefRange.max} step={coefRange.step} format={(v) => fmt(v, 2)} />
@@ -57,7 +59,7 @@ export function LinearSystem2DViz({ info }: VizProps<'linear-system-2d'>) {
         <Tex>{String.raw`\left[\begin{array}{cc|c} ${fmt(a1, 2)} & ${fmt(b1, 2)} & ${fmt(c1, 2)} \\ ${fmt(a2, 2)} & ${fmt(b2, 2)} & ${fmt(c2, 2)} \end{array}\right]`}</Tex>
       </p>
 
-      <Plot viewport={viewport} width={520} height={340} ariaLabel="두 직선의 교점">
+      <Plot viewport={viewport} width={520} height={340} ariaLabel={tr('두 직선의 교점')}>
         {({ x, y, path }) => (
           <>
             <path d={path(l1)} className="fill-none stroke-sky-500" strokeWidth={3} />
@@ -67,7 +69,7 @@ export function LinearSystem2DViz({ info }: VizProps<'linear-system-2d'>) {
         )}
       </Plot>
 
-      <Legend items={[{ label: '첫 번째 방정식', swatch: 'bg-sky-500' }, { label: '두 번째 방정식', swatch: 'bg-fuchsia-500' }]} />
+      <Legend items={[{ label: tr('첫 번째 방정식'), swatch: 'bg-sky-500' }, { label: tr('두 번째 방정식'), swatch: 'bg-fuchsia-500' }]} />
 
       <div className="grid gap-x-6 gap-y-3 sm:grid-cols-3">
         {s('a_1', 0)}

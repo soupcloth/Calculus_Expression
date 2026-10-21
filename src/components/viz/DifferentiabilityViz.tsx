@@ -9,18 +9,19 @@ import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { Legend, StatusBanner } from '../common/Legend';
 import { ExampleTabs, initialTab } from '../common/ExampleTabs';
+import { useI18n } from '../../i18n';
 
 type Verdict = { ok: boolean; text: string };
 
-function judge(left: number, right: number): Verdict {
+function judge(left: number, right: number, tr: (ko: string, vars?: Record<string, string | number>) => string): Verdict {
   const big = 50;
   if (Math.abs(left) > big && Math.abs(right) > big && Math.sign(left) === Math.sign(right)) {
-    return { ok: false, text: `양쪽 기울기가 모두 ${left > 0 ? '+∞' : '−∞'} 로 발산 → 수직 접선, f′(a) 가 존재하지 않음` };
+    return { ok: false, text: tr('양쪽 기울기가 모두 {s} 로 발산 → 수직 접선, f′(a) 가 존재하지 않음', { s: left > 0 ? '+∞' : '−∞' }) };
   }
   if (Math.abs(left - right) < 0.05 * Math.max(1, Math.abs(left))) {
-    return { ok: true, text: `좌·우 기울기가 ≈ ${fmt((left + right) / 2, 3)} 로 일치 → 미분가능` };
+    return { ok: true, text: tr('좌·우 기울기가 ≈ {v} 로 일치 → 미분가능', { v: fmt((left + right) / 2, 3) }) };
   }
-  return { ok: false, text: '좌미분계수 ≠ 우미분계수 (또는 발산) → 이 점에서 미분 불가능' };
+  return { ok: false, text: tr('좌미분계수 ≠ 우미분계수 (또는 발산) → 이 점에서 미분 불가능') };
 }
 
 /**
@@ -28,18 +29,20 @@ function judge(left: number, right: number): Verdict {
  * 뾰족점, 불연속, 수직 접선에서는 두 기울기가 갈라지거나 발산한다.
  */
 export function DifferentiabilityViz({ info, options }: VizProps<'differentiability'>) {
+  const { tr } = useI18n();
   const { examples, initialExampleId } = info.params;
   const [activeId, setActiveId] = useState(() => initialTab(examples, options.example, initialExampleId));
   const ex = examples.find((e) => e.id === activeId) ?? examples[0];
   return (
     <div className="space-y-4">
-      <ExampleTabs items={examples} activeId={ex.id} onChange={setActiveId} ariaLabel="미분가능성 예제" />
+      <ExampleTabs items={examples} activeId={ex.id} onChange={setActiveId} ariaLabel={tr('미분가능성 예제')} />
       <Panel key={ex.id} ex={ex} />
     </div>
   );
 }
 
 function Panel({ ex }: { ex: DifferentiabilityExample }) {
+  const { tr } = useI18n();
   const { f } = FUNCTIONS[ex.fn];
   const { a, viewport } = ex;
   const [k, setK] = useState(0.2);
@@ -54,7 +57,7 @@ function Panel({ ex }: { ex: DifferentiabilityExample }) {
   const fa = f(a);
   const right = (f(a + h) - fa) / h;
   const left = (f(a - h) - fa) / -h;
-  const verdict = judge(left, right);
+  const verdict = judge(left, right, tr);
 
   return (
     <div className="space-y-4">
@@ -64,7 +67,7 @@ function Panel({ ex }: { ex: DifferentiabilityExample }) {
         <Tex>{`a = ${a}`}</Tex>
       </p>
 
-      <Plot viewport={viewport} ariaLabel={`${ex.label} 그래프`}>
+      <Plot viewport={viewport} ariaLabel={`${ex.label} ${tr('그래프')}`}>
         {({ x, y, path, paths }) => (
           <>
             <path d={path(lineThrough(a, fa, left, viewport.x, viewport.y))} className="fill-none stroke-sky-500" strokeWidth={2} />
@@ -82,13 +85,13 @@ function Panel({ ex }: { ex: DifferentiabilityExample }) {
 
       <Legend
         items={[
-          { label: '왼쪽 할선', swatch: 'bg-sky-500' },
-          { label: '오른쪽 할선', swatch: 'bg-fuchsia-500' },
+          { label: tr('왼쪽 할선'), swatch: 'bg-sky-500' },
+          { label: tr('오른쪽 할선'), swatch: 'bg-fuchsia-500' },
         ]}
       />
 
       <Slider
-        label={<>a 에 다가가기 (<Tex>{String.raw`h \to 0`}</Tex>)</>}
+        label={<>{tr('a 에 다가가기 (')}<Tex>{String.raw`h \to 0`}</Tex>)</>}
         value={k}
         onChange={setK}
         min={0}
@@ -99,10 +102,10 @@ function Panel({ ex }: { ex: DifferentiabilityExample }) {
 
       <div className="grid grid-cols-2 gap-2 text-sm">
         <div className="rounded-lg bg-sky-50 p-2 ring-1 ring-sky-200">
-          좌: <Tex>{String.raw`\frac{f(a-h)-f(a)}{-h}`}</Tex> = <span className="font-mono">{fmt(left, 3)}</span>
+          {tr('좌:')} <Tex>{String.raw`\frac{f(a-h)-f(a)}{-h}`}</Tex> = <span className="font-mono">{fmt(left, 3)}</span>
         </div>
         <div className="rounded-lg bg-fuchsia-50 p-2 ring-1 ring-fuchsia-200">
-          우: <Tex>{String.raw`\frac{f(a+h)-f(a)}{h}`}</Tex> = <span className="font-mono">{fmt(right, 3)}</span>
+          {tr('우:')} <Tex>{String.raw`\frac{f(a+h)-f(a)}{h}`}</Tex> = <span className="font-mono">{fmt(right, 3)}</span>
         </div>
       </div>
 

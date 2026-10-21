@@ -29,6 +29,8 @@ export interface Lecture {
   title: string;
   topics: TopicTag[];
   sections: Section[];
+  /** 영어 번역본 (없으면 한국어를 보여 준다) */
+  sectionsEn?: Section[];
 }
 
 export interface Course {
@@ -38,6 +40,8 @@ export interface Course {
   instructor: string;
   term: string;
   lectures: Lecture[];
+  /** 강의 번호 → 영어 제목 (인터페이스를 영어로 볼 때) */
+  titlesEn?: Record<number, string>;
   /** true 면 각 강의 끝에 파이썬 연습장을 붙인다 */
   practice?: boolean;
   /** vizId → 시각화 메타데이터 (여러 강의에서 같은 시각화를 재사용할 수 있음) */

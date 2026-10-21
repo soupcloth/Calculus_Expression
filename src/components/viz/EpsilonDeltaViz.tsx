@@ -8,12 +8,14 @@ import { Plot } from './Plot';
 import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { Legend, StatusBanner } from '../common/Legend';
+import { useI18n } from '../../i18n';
 
 /**
  * ε-δ 정의: ε 로 y 축 허용 띠를 정하면, δ 로 x 축 제어 띠를 정한다.
  * δ 띠 안의 곡선이 전부 ε 띠 안에 있으면(초록) 조건 성립, 하나라도 벗어나면(빨강) 실패.
  */
 export function EpsilonDeltaViz({ info }: VizProps<'epsilon-delta'>) {
+  const { tr } = useI18n();
   const { fn, a, L, epsilon, delta, viewport, deltaRuleLatex, fnLatex } = info.params;
   const { f, latex } = FUNCTIONS[fn];
 
@@ -41,7 +43,7 @@ export function EpsilonDeltaViz({ info }: VizProps<'epsilon-delta'>) {
         <Tex>{String.raw`${fnLatex ?? `f(x) = ${latex}`},\quad a = ${a},\quad L = ${L}`}</Tex>
       </p>
 
-      <Plot viewport={viewport} ariaLabel="엡실론-델타 정의 그래프">
+      <Plot viewport={viewport} ariaLabel={tr('엡실론-델타 정의 그래프')}>
         {({ x, y, inner, paths }) => (
           <>
             {/* ε 띠: L − ε < y < L + ε */}
@@ -113,16 +115,16 @@ export function EpsilonDeltaViz({ info }: VizProps<'epsilon-delta'>) {
 
       <Legend
         items={[
-          { label: 'ε 허용 띠 (y축)', swatch: 'bg-amber-300/60' },
-          { label: 'δ 제어 띠 (x축)', swatch: 'bg-sky-300/60' },
-          { label: 'ε 안에 들어온 f(x)', swatch: 'bg-emerald-500' },
-          { label: 'ε 를 벗어난 f(x)', swatch: 'bg-rose-500' },
+          { label: tr('ε 허용 띠 (y축)'), swatch: 'bg-amber-300/60' },
+          { label: tr('δ 제어 띠 (x축)'), swatch: 'bg-sky-300/60' },
+          { label: tr('ε 안에 들어온 f(x)'), swatch: 'bg-emerald-500' },
+          { label: tr('ε 를 벗어난 f(x)'), swatch: 'bg-rose-500' },
         ]}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Slider
-          label={<>허용 오차 <Tex>{'\\varepsilon'}</Tex></>}
+          label={<>{tr('허용 오차')} <Tex>{'\\varepsilon'}</Tex></>}
           value={eps}
           onChange={setEps}
           min={epsilon.min}
@@ -131,7 +133,7 @@ export function EpsilonDeltaViz({ info }: VizProps<'epsilon-delta'>) {
           accentClass="accent-amber-500"
         />
         <Slider
-          label={<>제어 반경 <Tex>{'\\delta'}</Tex></>}
+          label={<>{tr('제어 반경')} <Tex>{'\\delta'}</Tex></>}
           value={d}
           onChange={setManualDelta}
           min={delta.min}
@@ -150,12 +152,12 @@ export function EpsilonDeltaViz({ info }: VizProps<'epsilon-delta'>) {
             onChange={(e) => setAutoDelta(e.target.checked)}
             className="accent-sky-600"
           />
-          가능한 가장 큰 δ 자동 선택
+          {tr('가능한 가장 큰 δ 자동 선택')}
         </label>
         <span className="font-mono">max δ ≈ {fmt(bestDelta)}</span>
         {deltaRuleLatex && (
           <details>
-            <summary className="cursor-pointer text-indigo-700">손으로 구한 δ 보기</summary>
+            <summary className="cursor-pointer text-indigo-700">{tr('손으로 구한 δ 보기')}</summary>
             <Tex>{deltaRuleLatex}</Tex>
           </details>
         )}
@@ -164,11 +166,10 @@ export function EpsilonDeltaViz({ info }: VizProps<'epsilon-delta'>) {
       <StatusBanner ok={holds}>
         {holds ? (
           <>
-            ✓ <Tex>{String.raw`0<|x-a|<\delta`}</Tex> 인 모든 x 에서 <Tex>{String.raw`|f(x)-L|<\varepsilon`}</Tex>. 이 ε 에
-            대해 δ 를 찾았습니다 — ε 를 더 줄여도 항상 찾을 수 있을까요?
+            ✓ <Tex>{String.raw`0<|x-a|<\delta`}</Tex> {tr('인 모든 x 에서')} <Tex>{String.raw`|f(x)-L|<\varepsilon`}</Tex>{tr('. 이 ε 에 대해 δ 를 찾았습니다 — ε 를 더 줄여도 항상 찾을 수 있을까요?')}
           </>
         ) : (
-          <>✗ δ 띠 안에 ε 띠를 벗어나는 점(빨간색)이 있습니다. δ 를 줄여보세요.</>
+          <>{tr('✗ δ 띠 안에 ε 띠를 벗어나는 점(빨간색)이 있습니다. δ 를 줄여보세요.')}</>
         )}
       </StatusBanner>
     </div>

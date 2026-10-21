@@ -1,4 +1,5 @@
 import type { Course } from '../../types/course';
+import { TITLES_EN } from '../titlesEn';
 import { loadLectures, type LectureMeta, type VizAnchor } from '../loadLectures';
 import { math1b03Visualizations } from './visualizations';
 
@@ -84,4 +85,5 @@ export const math1b03: Course = {
   term: '2026 Fall',
   visualizations: math1b03Visualizations,
   lectures: loadLectures(lectureMetas, vizAnchors),
+  titlesEn: TITLES_EN['math-1b03-2026f'],
 };

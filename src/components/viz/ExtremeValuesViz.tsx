@@ -8,6 +8,7 @@ import { Plot } from './Plot';
 import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { ExampleTabs, initialTab } from '../common/ExampleTabs';
+import { useI18n } from '../../i18n';
 
 interface Candidate {
   x: number;
@@ -23,18 +24,20 @@ const KIND_LABEL: Record<Candidate['kind'], string> = {
 
 /** 닫힌구간의 최대·최소: 임계점과 끝점의 함숫값을 모아 비교하는 3단계 절차 (Theorem 3.1.8). */
 export function ExtremeValuesViz({ info, options }: VizProps<'extreme-values'>) {
+  const { tr } = useI18n();
   const { examples, initialExampleId } = info.params;
   const [activeId, setActiveId] = useState(() => initialTab(examples, options.example, initialExampleId));
   const ex = examples.find((e) => e.id === activeId) ?? examples[0];
   return (
     <div className="space-y-4">
-      <ExampleTabs items={examples} activeId={ex.id} onChange={setActiveId} ariaLabel="극값 예제" />
+      <ExampleTabs items={examples} activeId={ex.id} onChange={setActiveId} ariaLabel={tr('극값 예제')} />
       <Panel key={ex.id} ex={ex} />
     </div>
   );
 }
 
 function Panel({ ex }: { ex: ExtremeValuesExample }) {
+  const { tr } = useI18n();
   const { f } = FUNCTIONS[ex.fn];
   const df = derivativeOf(ex.fn);
   const [lo, hi] = ex.interval;
@@ -68,7 +71,7 @@ function Panel({ ex }: { ex: ExtremeValuesExample }) {
         <Tex>{`f(x) = ${ex.fnLatex},\\quad x \\in [${fmt(lo)}, ${fmt(hi)}]`}</Tex>
       </p>
 
-      <Plot viewport={viewport} ariaLabel={`${ex.label} 그래프`}>
+      <Plot viewport={viewport} ariaLabel={`${ex.label} ${tr('그래프')}`}>
         {({ x, y, path, paths, inner }) => (
           <>
             <rect x={x(lo)} width={x(hi) - x(lo)} y={inner.top} height={inner.height} className="fill-sky-200/25" />
@@ -88,10 +91,10 @@ function Panel({ ex }: { ex: ExtremeValuesExample }) {
             {step >= 3 && (
               <>
                 {all.filter(isMax).map((c) => (
-                  <text key={`M${c.x}`} x={x(c.x)} y={y(c.y) - 14} textAnchor="middle" className="fill-emerald-700 text-[12px] font-semibold">최댓값 {fmt(c.y, 2)}</text>
+                  <text key={`M${c.x}`} x={x(c.x)} y={y(c.y) - 14} textAnchor="middle" className="fill-emerald-700 text-[12px] font-semibold">{tr('최댓값')} {fmt(c.y, 2)}</text>
                 ))}
                 {all.filter(isMin).map((c) => (
-                  <text key={`m${c.x}`} x={x(c.x)} y={y(c.y) + 24} textAnchor="middle" className="fill-rose-700 text-[12px] font-semibold">최솟값 {fmt(c.y, 2)}</text>
+                  <text key={`m${c.x}`} x={x(c.x)} y={y(c.y) + 24} textAnchor="middle" className="fill-rose-700 text-[12px] font-semibold">{tr('최솟값')} {fmt(c.y, 2)}</text>
                 ))}
               </>
             )}
@@ -99,16 +102,16 @@ function Panel({ ex }: { ex: ExtremeValuesExample }) {
         )}
       </Plot>
 
-      <Slider label={<>접선을 그릴 위치 <Tex>x</Tex></>} value={x0} onChange={setX0} min={viewport.x[0]} max={viewport.x[1]} step={0.01} accentClass="accent-amber-500" />
+      <Slider label={<>{tr('접선을 그릴 위치')} <Tex>x</Tex></>} value={x0} onChange={setX0} min={viewport.x[0]} max={viewport.x[1]} step={0.01} accentClass="accent-amber-500" />
       <p className="text-sm text-slate-600">
         <Tex>{`f'(${fmt(x0, 2)})`}</Tex> = <span className="font-mono">{fmt(slope, 3)}</span>
-        {Math.abs(slope) < 0.05 && ' — 접선이 거의 수평입니다.'}
+        {Math.abs(slope) < 0.05 && tr(' — 접선이 거의 수평입니다.')}
       </p>
 
       <div className="space-y-2 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="font-medium text-slate-700">닫힌구간 최대·최소 3단계:</span>
-          {['① 임계점', '② 끝점', '③ 비교'].map((label, i) => (
+          <span className="font-medium text-slate-700">{tr('닫힌구간 최대·최소 3단계:')}</span>
+          {[tr('① 임계점'), tr('② 끝점'), tr('③ 비교')].map((label, i) => (
             <button
               key={label}
               type="button"
@@ -118,14 +121,14 @@ function Panel({ ex }: { ex: ExtremeValuesExample }) {
               {label}
             </button>
           ))}
-          <button type="button" onClick={() => setStep(0)} className="rounded-lg px-2 py-1 text-slate-500 hover:bg-white">초기화</button>
+          <button type="button" onClick={() => setStep(0)} className="rounded-lg px-2 py-1 text-slate-500 hover:bg-white">{tr('초기화')}</button>
         </div>
 
         {step >= 1 && (
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-slate-500">
-                <th className="py-1 font-normal">후보</th>
+                <th className="py-1 font-normal">{tr('후보')}</th>
                 <th className="py-1 font-normal">x</th>
                 <th className="py-1 font-normal">f(x)</th>
                 <th className="py-1 font-normal" />
@@ -136,19 +139,19 @@ function Panel({ ex }: { ex: ExtremeValuesExample }) {
                 .filter((c) => step >= 2 || c.kind !== 'endpoint')
                 .map((c) => (
                   <tr key={`${c.kind}${c.x}`}>
-                    <td className="py-1">{KIND_LABEL[c.kind]}</td>
+                    <td className="py-1">{tr(KIND_LABEL[c.kind])}</td>
                     <td className="py-1 font-mono">{fmt(c.x, 3)}</td>
                     <td className="py-1 font-mono">{fmt(c.y, 3)}</td>
                     <td className="py-1 font-semibold">
-                      {step >= 3 && isMax(c) && <span className="text-emerald-700">최댓값</span>}
-                      {step >= 3 && isMin(c) && <span className="text-rose-700">최솟값</span>}
+                      {step >= 3 && isMax(c) && <span className="text-emerald-700">{tr('최댓값')}</span>}
+                      {step >= 3 && isMin(c) && <span className="text-rose-700">{tr('최솟값')}</span>}
                     </td>
                   </tr>
                 ))}
             </tbody>
           </table>
         )}
-        {step === 0 && criticals.length === 0 && <p className="text-sm text-slate-500">이 구간의 내부에는 임계점이 없습니다.</p>}
+        {step === 0 && criticals.length === 0 && <p className="text-sm text-slate-500">{tr('이 구간의 내부에는 임계점이 없습니다.')}</p>}
       </div>
 
       <p className="rounded-lg bg-white p-3 text-sm text-slate-700 ring-1 ring-slate-200">{ex.note}</p>

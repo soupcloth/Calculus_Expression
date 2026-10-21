@@ -6,7 +6,7 @@
  * 서버/CMS/JSON 파일로 옮겨도 타입이 그대로 유지된다.
  */
 
-import type { Calc3Id, LHospitalId } from '../lib/calculus3';
+import type { Calc3Id, LHospitalId, RiemannId } from '../lib/calculus3';
 
 /** lib/functions.ts 의 함수 라이브러리 키 */
 export type FunctionId =
@@ -74,7 +74,8 @@ export type VizType =
   | 'lhospital'
   | 'curve-sketch'
   | 'newton'
-  | 'optimization';
+  | 'optimization'
+  | 'riemann';
 
 interface VizBase<T extends VizType, P> {
   vizId: string;
@@ -497,6 +498,22 @@ export interface OptimizationParams {
   initialExampleId: string;
 }
 
+// ── 4.1 ~ 4.3 리만 합 ──────────────────────────────────────────
+export interface RiemannExample {
+  id: string;
+  label: string;
+  fn: RiemannId;
+  /** 직사각형 개수 n */
+  n: RangeParam;
+  viewport: Viewport;
+  note: string;
+}
+
+export interface RiemannParams {
+  examples: RiemannExample[];
+  initialExampleId: string;
+}
+
 export type VisualizationInfo =
   | VizBase<'epsilon-delta', EpsilonDeltaParams>
   | VizBase<'squeeze', SqueezeParams>
@@ -524,7 +541,8 @@ export type VisualizationInfo =
   | VizBase<'lhospital', LHospitalParams>
   | VizBase<'curve-sketch', CurveSketchParams>
   | VizBase<'newton', NewtonParams>
-  | VizBase<'optimization', OptimizationParams>;
+  | VizBase<'optimization', OptimizationParams>
+  | VizBase<'riemann', RiemannParams>;
 
 export type VizOf<T extends VizType> = Extract<VisualizationInfo, { vizType: T }>;
 

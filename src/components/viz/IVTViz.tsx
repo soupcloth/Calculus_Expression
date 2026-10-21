@@ -9,6 +9,7 @@ import { Plot, type PlotPointerKind } from './Plot';
 import { PlaybackBar } from '../common/PlaybackBar';
 import { Tex } from '../common/Tex';
 import { StatusBanner } from '../common/Legend';
+import { useI18n } from '../../i18n';
 
 type Mode = 'animate' | 'draw';
 type DrawState = 'idle' | 'drawing' | 'lifted' | 'done';
@@ -19,6 +20,7 @@ type DrawState = 'idle' | 'drawing' | 'lifted' | 'done';
  * - draw: 사용자가 직접 아무 곡선이나 그려서 교차를 피할 수 없음을 체험
  */
 export function IVTViz({ info }: VizProps<'ivt'>) {
+  const { tr } = useI18n();
   const { fn, interval, target, durationMs, viewport, endpointLabels, xTicks } = info.params;
   const [lo, hi] = interval;
   const { f, latex } = FUNCTIONS[fn];
@@ -76,12 +78,12 @@ export function IVTViz({ info }: VizProps<'ivt'>) {
         <p className="text-sm text-slate-600">
           <Tex>{String.raw`f(x) = ${latex},\quad x \in [${fmt(lo)}, ${fmt(hi)}]`}</Tex>
         </p>
-        <div className="inline-flex rounded-lg bg-slate-100 p-1" role="tablist" aria-label="보기 모드">
+        <div className="inline-flex rounded-lg bg-slate-100 p-1" role="tablist" aria-label={tr('보기 모드')}>
           <button type="button" role="tab" aria-selected={mode === 'animate'} className={tabClass('animate')} onClick={() => setMode('animate')}>
-            드로잉 애니메이션
+            {tr('드로잉 애니메이션')}
           </button>
           <button type="button" role="tab" aria-selected={mode === 'draw'} className={tabClass('draw')} onClick={() => setMode('draw')}>
-            직접 그려보기
+            {tr('직접 그려보기')}
           </button>
         </div>
       </div>
@@ -89,7 +91,7 @@ export function IVTViz({ info }: VizProps<'ivt'>) {
       <Plot
         viewport={viewport}
         xTicks={xTicks}
-        ariaLabel="중간값 정리 그래프"
+        ariaLabel={tr('중간값 정리 그래프')}
         onPlotPointer={mode === 'draw' ? onPointer : undefined}
       >
         {({ x, y, inner, path, paths }) => (
@@ -153,10 +155,10 @@ export function IVTViz({ info }: VizProps<'ivt'>) {
           <StatusBanner ok={crossed}>
             {crossed && root !== null ? (
               <>
-                펜이 y = {target} 을 지났습니다: <Tex>{String.raw`f(x_0) = ${target},\ x_0 \approx ${fmt(root, 4)}`}</Tex>
+                {tr('펜이 y =')} {target} {tr('을 지났습니다:')} <Tex>{String.raw`f(x_0) = ${target},\ x_0 \approx ${fmt(root, 4)}`}</Tex>
               </>
             ) : (
-              <>음수 영역에서 출발한 펜은 양수인 끝점에 닿기 전에 반드시 y = {target} 을 지나야 합니다…</>
+              <>{tr('음수 영역에서 출발한 펜은 양수인 끝점에 닿기 전에 반드시 y =')} {target} {tr('을 지나야 합니다…')}</>
             )}
           </StatusBanner>
         </>
@@ -165,7 +167,7 @@ export function IVTViz({ info }: VizProps<'ivt'>) {
           <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600">
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={showTrue} onChange={(e) => setShowTrue(e.target.checked)} className="accent-indigo-600" />
-              실제 f(x) 겹쳐 보기
+              {tr('실제 f(x) 겹쳐 보기')}
             </label>
             <button
               type="button"
@@ -175,15 +177,15 @@ export function IVTViz({ info }: VizProps<'ivt'>) {
               }}
               className="rounded-lg px-2 py-1 text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
             >
-              지우기
+              {tr('지우기')}
             </button>
           </div>
           <StatusBanner ok={drawState !== 'lifted'}>
-            {drawState === 'idle' && '빨간 끝점에서 시작해, 펜을 떼지 말고 초록 끝점까지 아무 곡선이나 그려보세요.'}
-            {drawState === 'drawing' && `그리는 중… 지금까지 y = ${target} 과 ${userCrossings.length}번 교차`}
-            {drawState === 'lifted' && '펜을 뗐어요! 곡선이 끊기면(불연속) 교차 없이도 건너뛸 수 있습니다. 다시 시도해보세요.'}
+            {drawState === 'idle' && tr('빨간 끝점에서 시작해, 펜을 떼지 말고 초록 끝점까지 아무 곡선이나 그려보세요.')}
+            {drawState === 'drawing' && tr('그리는 중… 지금까지 y = {t} 과 {n}번 교차', { t: target, n: userCrossings.length })}
+            {drawState === 'lifted' && tr('펜을 뗐어요! 곡선이 끊기면(불연속) 교차 없이도 건너뛸 수 있습니다. 다시 시도해보세요.')}
             {drawState === 'done' &&
-              `완성! 어떤 모양으로 그려도 y = ${target} 과 ${userCrossings.length}번 (적어도 한 번) 만났습니다. 이것이 IVT 입니다.`}
+              tr('완성! 어떤 모양으로 그려도 y = {t} 과 {n}번 (적어도 한 번) 만났습니다. 이것이 IVT 입니다.', { t: target, n: userCrossings.length })}
           </StatusBanner>
         </>
       )}

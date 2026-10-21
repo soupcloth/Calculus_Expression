@@ -7,6 +7,7 @@ import { Plot } from './Plot';
 import { Slider } from '../common/Slider';
 import { Tex } from '../common/Tex';
 import { ExampleTabs, initialTab } from '../common/ExampleTabs';
+import { useI18n } from '../../i18n';
 
 interface Model {
   /** 최적화할 양 (x 의 함수) */
@@ -18,7 +19,7 @@ interface Model {
   optimalLatex: string;
   geoViewport: Viewport;
   objViewport: Viewport;
-  geometry: (x: number, s: PlotScales) => ReactNode;
+  geometry: (x: number, s: PlotScales, tr: (ko: string) => string) => ReactNode;
   /** 슬라이더 값에서 보여 줄 판독값 */
   readouts: (x: number) => { label: ReactNode; value: string }[];
 }
@@ -35,14 +36,14 @@ const MODELS: Record<OptimizationKind, Model> = {
     optimalLatex: String.raw`A'(x) = 2400 - 16x = 0 \Rightarrow x = 150,\; A = 180{,}000`,
     geoViewport: { x: [-100, 1300], y: [-60, 960] },
     objViewport: { x: [0, 300], y: [0, 200000] },
-    geometry: (x, { x: sx, y: sy, path }) => {
+    geometry: (x, { x: sx, y: sy, path }, tr) => {
       const w = 1200 - 4 * x;
       const poly: Pt[] = [[0, 0], [w, 0], [w, x], [0, 3 * x], [0, 0]];
       return (
         <>
           <path d={path(poly)} className="fill-indigo-100 stroke-indigo-600" strokeWidth={2.2} />
           <path d={path([[0, 3 * x], [w, x]])} className="fill-none stroke-sky-500" strokeWidth={4} />
-          <text x={sx(w / 2)} y={sy(3 * x) - 6} textAnchor="middle" className="fill-sky-700 text-[11px] font-medium">강 (울타리 없음)</text>
+          <text x={sx(w / 2)} y={sy(3 * x) - 6} textAnchor="middle" className="fill-sky-700 text-[11px] font-medium">{tr('강 (울타리 없음)')}</text>
         </>
       );
     },
@@ -105,18 +106,20 @@ const MODELS: Record<OptimizationKind, Model> = {
 
 /** 최적화: 슬라이더로 변수를 움직이며 그림(왼쪽)과 목적함수 그래프(오른쪽)의 극값이 일치하는 모습을 본다 */
 export function OptimizationViz({ info, options }: VizProps<'optimization'>) {
+  const { tr } = useI18n();
   const { examples, initialExampleId } = info.params;
   const [activeId, setActiveId] = useState(() => initialTab(examples, options.example, initialExampleId));
   const ex = examples.find((e) => e.id === activeId) ?? examples[0];
   return (
     <div className="space-y-4">
-      <ExampleTabs items={examples} activeId={ex.id} onChange={setActiveId} ariaLabel="최적화 예제" />
+      <ExampleTabs items={examples} activeId={ex.id} onChange={setActiveId} ariaLabel={tr('최적화 예제')} />
       <Panel key={ex.id} ex={ex} />
     </div>
   );
 }
 
 function Panel({ ex }: { ex: OptimizationExample }) {
+  const { tr } = useI18n();
   const m = MODELS[ex.kind];
   const [x, setX] = useState(ex.x.initial);
 
@@ -150,10 +153,10 @@ function Panel({ ex }: { ex: OptimizationExample }) {
       </p>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Plot viewport={m.geoViewport} height={300} ariaLabel="문제 상황 그림" xTicks={[]} yTicks={[]}>
-          {(s) => m.geometry(x, s)}
+        <Plot viewport={m.geoViewport} height={300} ariaLabel={tr('문제 상황 그림')} xTicks={[]} yTicks={[]}>
+          {(s) => m.geometry(x, s, tr)}
         </Plot>
-        <Plot viewport={m.objViewport} height={300} ariaLabel={`${m.objName} 그래프`}>
+        <Plot viewport={m.objViewport} height={300} ariaLabel={`${m.objName} ${tr('그래프')}`}>
           {({ x: sx, y: sy, path }) => (
             <>
               <path d={path(curve)} className="fill-none stroke-slate-600" strokeWidth={2.2} />
@@ -164,20 +167,20 @@ function Panel({ ex }: { ex: OptimizationExample }) {
         </Plot>
       </div>
 
-      <Slider label={<><Tex>{m.xName}</Tex> 의 값</>} value={x} onChange={setX} min={ex.x.min} max={ex.x.max} step={ex.x.step} />
+      <Slider label={<><Tex>{m.xName}</Tex> {tr('의 값')}</>} value={x} onChange={setX} min={ex.x.min} max={ex.x.max} step={ex.x.step} />
 
       <div className="grid gap-2 text-sm sm:grid-cols-3">
         {m.readouts(x).map((r, i) => (
           <div key={i} className="rounded-lg bg-slate-50 p-2 ring-1 ring-slate-200">
-            {r.label} = <span className="font-mono">{r.value}</span>
+            {typeof r.label === 'string' ? tr(r.label) : r.label} = <span className="font-mono">{r.value}</span>
           </div>
         ))}
         <div className={`rounded-lg p-2 ring-1 ${gap ? 'bg-emerald-50 ring-emerald-200' : 'bg-amber-50 ring-amber-200'}`}>
-          {m.objName} = <span className="font-mono">{fmt(v, 3)}</span> {gap ? '← 최적!' : ''}
+          {m.objName} = <span className="font-mono">{fmt(v, 3)}</span> {gap ? tr('← 최적!') : ''}
         </div>
       </div>
       <p className="text-sm text-slate-700">
-        {m.goal === 'max' ? '최댓값' : '최솟값'}: <Tex>{m.optimalLatex}</Tex>
+        {m.goal === 'max' ? tr('최댓값') : tr('최솟값')}: <Tex>{tr(m.optimalLatex)}</Tex>
       </p>
       <p className="text-sm text-slate-500">{ex.note}</p>
     </div>

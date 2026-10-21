@@ -1,6 +1,8 @@
 import type { Course, Lecture } from '../../types/course';
 import { extractVizLinks } from '../../lib/vizLink';
 import { lectureBadge } from '../../lib/format';
+import { useI18n } from '../../i18n';
+import { LanguageToggle } from '../common/LanguageToggle';
 
 interface SidebarProps {
   courses: Course[];
@@ -17,6 +19,7 @@ const countViz = (lecture: Lecture) =>
   lecture.sections.reduce((n, s) => n + extractVizLinks(s.markdown).length, 0);
 
 export function Sidebar({ courses, course, onCourseChange, selectedId, onSelect, open, onClose }: SidebarProps) {
+  const { lang, t } = useI18n();
   return (
     <>
       {open && <div className="fixed inset-0 z-30 bg-slate-900/30 md:hidden" onClick={onClose} aria-hidden />}
@@ -26,8 +29,9 @@ export function Sidebar({ courses, course, onCourseChange, selectedId, onSelect,
         }`}
       >
         <header className="border-b border-slate-200 px-5 py-4">
+          <LanguageToggle />
           {courses.length > 1 && (
-            <div role="tablist" aria-label="과목 선택" className="mb-3 flex rounded-lg bg-slate-100 p-1">
+            <div role="tablist" aria-label={t('sidebar.courses')} className="mb-3 flex rounded-lg bg-slate-100 p-1">
               {courses.map((c) => (
                 <button
                   key={c.id}
@@ -51,7 +55,7 @@ export function Sidebar({ courses, course, onCourseChange, selectedId, onSelect,
           </p>
         </header>
 
-        <nav className="flex-1 overflow-y-auto p-3" aria-label="강의 목록">
+        <nav className="flex-1 overflow-y-auto p-3" aria-label={t('sidebar.lectures')}>
           <ol className="space-y-1">
             {course.lectures.map((lecture) => {
               const active = lecture.id === selectedId;
@@ -68,14 +72,14 @@ export function Sidebar({ courses, course, onCourseChange, selectedId, onSelect,
                   >
                     <div className="flex items-center justify-between text-xs text-slate-500">
                       <span className={lecture.kind === 'foundation' ? 'font-semibold text-emerald-700' : undefined}>
-                        {lectureBadge(lecture).label}
+                        {lectureBadge(lecture, lang).label}
                       </span>
-                      {lectureBadge(lecture).date && (
-                        <time dateTime={lecture.date || undefined}>{lectureBadge(lecture).date}</time>
+                      {lectureBadge(lecture, lang).date && (
+                        <time dateTime={lecture.date || undefined}>{lectureBadge(lecture, lang).date}</time>
                       )}
                     </div>
                     <div className={`mt-0.5 text-sm font-medium ${active ? 'text-indigo-900' : 'text-slate-800'}`}>
-                      {lecture.title}
+                      {(lang === 'en' && course.titlesEn?.[lecture.number]) || lecture.title}
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {lecture.topics.map((t) => (
@@ -85,7 +89,7 @@ export function Sidebar({ courses, course, onCourseChange, selectedId, onSelect,
                       ))}
                       {vizCount > 0 && (
                         <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[11px] font-medium text-indigo-700">
-                          ▶ 시각화 {vizCount}
+                          {t('sidebar.viz', { n: vizCount })}
                         </span>
                       )}
                     </div>

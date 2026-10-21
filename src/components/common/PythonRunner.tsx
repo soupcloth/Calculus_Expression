@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { runPython, type RunHandle } from '../../lib/python';
+import { useI18n } from '../../i18n';
 
 interface PythonRunnerProps {
   initialCode: string;
@@ -25,6 +26,7 @@ function load(key?: string): string | null {
  * Ctrl/⌘ + Enter 로 실행, Tab 은 공백 4칸. input() 은 아래 "입력" 칸의 줄을 차례로 읽는다.
  */
 export function PythonRunner({ initialCode, storageKey, label = 'Python', minRows = 3 }: PythonRunnerProps) {
+  const { t } = useI18n();
   const [code, setCode] = useState(() => load(storageKey) ?? initialCode);
   const [stdin, setStdin] = useState('');
   const [output, setOutput] = useState<string | null>(null);
@@ -59,7 +61,7 @@ export function PythonRunner({ initialCode, storageKey, label = 'Python', minRow
       const { ok } = await h.done;
       setFailed(!ok);
     } catch {
-      setOutput((o) => (o ?? '') + '\n⏹ 실행을 중지했습니다.');
+      setOutput((o) => (o ?? '') + t('py.stopped'));
     } finally {
       handle.current = null;
       setStatus('idle');
@@ -86,7 +88,7 @@ export function PythonRunner({ initialCode, storageKey, label = 'Python', minRow
               onClick={run}
               className="rounded bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
             >
-              ▶ 실행
+              {t('py.run')}
             </button>
           ) : (
             <button
@@ -94,7 +96,7 @@ export function PythonRunner({ initialCode, storageKey, label = 'Python', minRow
               onClick={stop}
               className="rounded bg-rose-600 px-3 py-1 text-xs font-semibold text-white hover:bg-rose-700"
             >
-              ■ 중지
+              {t('py.stop')}
             </button>
           )}
           <button
@@ -103,7 +105,7 @@ export function PythonRunner({ initialCode, storageKey, label = 'Python', minRow
             disabled={code === initialCode && output === null}
             className="rounded px-2 py-1 text-xs text-slate-600 hover:bg-slate-200 disabled:opacity-40"
           >
-            초기화
+            {t('py.reset')}
           </button>
         </div>
       </div>
@@ -115,7 +117,7 @@ export function PythonRunner({ initialCode, storageKey, label = 'Python', minRow
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
-        aria-label="파이썬 코드 편집기"
+        aria-label={t('py.editor')}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
             e.preventDefault();
@@ -133,7 +135,7 @@ export function PythonRunner({ initialCode, storageKey, label = 'Python', minRow
 
       {usesInput && (
         <label className="block border-t border-slate-200 bg-slate-50 px-3 py-2">
-          <span className="text-xs font-medium text-slate-600">입력 (input() 이 읽을 값, 한 줄에 하나)</span>
+          <span className="text-xs font-medium text-slate-600">{t('py.stdin')}</span>
           <textarea
             value={stdin}
             onChange={(e) => setStdin(e.target.value)}
@@ -150,7 +152,7 @@ export function PythonRunner({ initialCode, storageKey, label = 'Python', minRow
             failed ? 'bg-rose-50 text-rose-800' : 'bg-slate-50 text-slate-800'
           }`}
         >
-          {status === 'loading' && !output ? '파이썬을 불러오는 중… (처음 한 번만 몇 초 걸려요)' : output || (status === 'idle' ? '(출력 없음)' : '')}
+          {status === 'loading' && !output ? t('py.loading') : output || (status === 'idle' ? t('py.noOutput') : '')}
         </pre>
       )}
     </div>

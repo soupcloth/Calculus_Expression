@@ -6,6 +6,7 @@ import { Plot } from './Plot';
 import { Slider } from '../common/Slider';
 import { PlaybackBar } from '../common/PlaybackBar';
 import { Tex } from '../common/Tex';
+import { useI18n } from '../../i18n';
 
 /**
  * 벽에 기대 세운 사다리: x² + y² = L².
@@ -13,6 +14,7 @@ import { Tex } from '../common/Tex';
  * 바닥이 일정한 속력으로 밀려나도 꼭대기는 점점 더 빨리 내려온다.
  */
 export function RelatedRatesViz({ info }: VizProps<'related-rates'>) {
+  const { tr } = useI18n();
   const { ladder, x: xParam, speed: speedParam, viewport } = info.params;
   const [x0, setX0] = useState(xParam.initial);
   const [speed, setSpeed] = useState(speedParam.initial);
@@ -31,7 +33,7 @@ export function RelatedRatesViz({ info }: VizProps<'related-rates'>) {
 
       <div className="mx-auto max-w-[400px]">
 
-        <Plot viewport={viewport} width={436} height={420} ariaLabel="벽에 기댄 사다리">
+        <Plot viewport={viewport} width={436} height={420} ariaLabel={tr('벽에 기댄 사다리')}>
         {({ x: sx, y: sy, inner, path }) => (
           <>
             <rect x={sx(-1)} y={inner.top} width={sx(0) - sx(-1)} height={inner.height} className="fill-slate-200" />
@@ -54,7 +56,7 @@ export function RelatedRatesViz({ info }: VizProps<'related-rates'>) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Slider
-          label={<>처음 위치 <Tex>x</Tex></>}
+          label={<>{tr('처음 위치')} <Tex>x</Tex></>}
           value={x0}
           onChange={(v) => {
             pb.reset();
@@ -66,7 +68,7 @@ export function RelatedRatesViz({ info }: VizProps<'related-rates'>) {
           accentClass="accent-sky-500"
         />
         <Slider
-          label={<>바닥이 밀리는 속력 <Tex>{'dx/dt'}</Tex></>}
+          label={<>{tr('바닥이 밀리는 속력')} <Tex>{'dx/dt'}</Tex></>}
           value={speed}
           onChange={setSpeed}
           min={speedParam.min}
@@ -80,7 +82,7 @@ export function RelatedRatesViz({ info }: VizProps<'related-rates'>) {
         <Tex>{String.raw`\dfrac{dy}{dt} = -\dfrac{x}{y}\,\dfrac{dx}{dt} = -\dfrac{${fmt(x, 2)}}{${fmt(y, 2)}} \cdot ${fmt(speed, 2)}`}</Tex> ={' '}
         <b className="font-mono">{fmt(dydt, 3)}</b>
         <p className="mt-1 text-slate-600">
-          꼭대기가 내려오는 속력 |y′| 은 바닥이 벽에서 멀어질수록 커집니다 (y → 0 이면 발산).
+          {tr('꼭대기가 내려오는 속력 |y′| 은 바닥이 벽에서 멀어질수록 커집니다 (y → 0 이면 발산).')}
         </p>
       </div>
     </div>
